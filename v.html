@@ -1,7 +1,19 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Tocador do Vex</title>
-<style>html,body{margin:0;height:100%;background:#000;color:#cfe3ff;font:18px system-ui}iframe{display:block;border:0;width:100%;height:100%}p{padding:24px}</style>
-<body><script>
-const id=new URLSearchParams(location.search).get('id')||'';
-if(/^[\w-]{11}$/.test(id)){const f=document.createElement('iframe');f.title='Vídeo do YouTube';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.src='https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1';document.body.append(f)}
-else document.body.insertAdjacentHTML('beforeend','<p>Nenhum vídeo escolhido.</p>');
+<style>html,body{margin:0;height:100%;background:#000;color:#cfe3ff;font:18px system-ui;overflow:hidden}iframe{display:block;border:0;width:100%;height:100%}p{padding:24px}#a{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);margin:0;padding:9px 18px;border-radius:99px;background:#0009;font-size:16px;white-space:nowrap;opacity:0;transition:opacity .5s;pointer-events:none}#a.v{opacity:1}</style>
+<body><div id="t"></div><p id="a" role="status"></p><script>
+/* Começa com som. Se o navegador segurar, começa sem som e o som volta no primeiro toque na tela. */
+const id=new URLSearchParams(location.search).get('id')||'',a=document.getElementById('a');
+let p,mudo=false,parou=false,tocou=false;
+const avisa=s=>{a.textContent=s;a.classList.add('v');clearTimeout(avisa.t);avisa.t=setTimeout(()=>a.classList.remove('v'),5000)};
+const semSom=()=>{if(parou||!p||!p.playVideo)return;mudo=true;p.mute();p.playVideo();avisa('Sem som: toque uma vez na tela')};
+const som=()=>{if(!p||!p.unMute)return;mudo=false;a.classList.remove('v');p.unMute();p.setVolume(100);if(!parou)p.playVideo()};
+function onYouTubeIframeAPIReady(){p=new YT.Player('t',{width:'100%',height:'100%',videoId:id,playerVars:{autoplay:1,controls:0,rel:0,playsinline:1,iv_load_policy:3,disablekb:1,fs:0},events:{
+ onReady(){p.playVideo();setTimeout(()=>{if(!tocou)semSom()},1800)},
+ onStateChange(e){if(e.data===1){tocou=true;if(mudo&&!p.isMuted())mudo=false}},
+ onAutoplayBlocked(){semSom()},
+ onError(){avisa('Este vídeo não abre fora do YouTube')}}})}
+addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const c=e.data.vex;
+ if(c==='toque'){if(mudo)som()}else if(c==='som')som();else if(c==='mudo')p&&p.mute&&p.mute();else if(c==='pausa'){parou=true;p&&p.pauseVideo&&p.pauseVideo()}else if(c==='toca'){parou=false;p&&p.playVideo&&p.playVideo()}});
+if(/^[\w-]{11}$/.test(id)){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)}
+else{a.textContent='Nenhum vídeo escolhido.';a.classList.add('v')}
 </script></body></html>
