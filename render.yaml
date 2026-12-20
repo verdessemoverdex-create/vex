@@ -1,0 +1,17 @@
+# Render: cria o site do SDB WORLD com um clique ("New > Blueprint").
+services:
+  - type: web
+    name: sdb-world
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: cd client && npm ci && npm run build && cd ../server && npm ci --omit=dev
+    startCommand: cd server && node src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: ACCESS_CODE
+        sync: false   # o Render pede o código de convite na hora de criar (não fica no GitHub)
