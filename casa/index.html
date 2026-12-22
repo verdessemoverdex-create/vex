@@ -46,7 +46,11 @@ label,.field{display:grid;gap:6px;font-weight:600;font-size:14px}
 .check{display:flex;align-items:center;gap:10px}.check input{width:20px;height:20px;accent-color:var(--accent)}
 #chat{right:12px;top:12px;width:min(300px,calc(100vw - 24px));height:min(340px,50dvh);background:var(--panel);border-radius:16px;display:flex;flex-direction:column}
 #log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere;font-size:15px;user-select:text}
-#log b{color:var(--accent)}#log .sys{color:var(--dim);font-size:14px}#chat form{padding:8px}
+#log b{color:var(--accent)}#log .sys{color:var(--dim);font-size:14px}#chat form{padding:8px;display:flex;gap:6px;align-items:center}#anexo{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--raise);cursor:pointer}#anexo:hover{filter:brightness(1.18)}.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#log .mid{display:block;margin-top:4px;padding:0;background:none;border-radius:10px;overflow:hidden;max-width:100%}#log .mid img,#log .mid video{display:block;max-width:100%;max-height:220px;border-radius:10px;background:#000}
+#midia{right:12px;top:64px;padding:8px;background:var(--panel);border-radius:14px;max-width:min(270px,44vw);text-align:left;z-index:25}#midia img,#midia video{display:block;max-width:100%;max-height:min(230px,42dvh);border-radius:9px;margin-top:6px;background:#000}
+#ver{position:fixed;inset:0;z-index:35;background:#000e;display:grid;place-items:center;padding:14px}#ver img,#ver video{max-width:100%;max-height:calc(100dvh - 28px);object-fit:contain}#verFecha{position:absolute;right:14px;top:14px;z-index:1}
+body.solta::after{content:'Solte pra mandar no chat';position:fixed;inset:14px;z-index:50;display:grid;place-items:center;border:4px dashed var(--accent);border-radius:20px;background:#14110fcc;font-size:26px;font-weight:700;pointer-events:none}
 #hint{left:50%;top:58%;transform:translateX(-50%);background:var(--panel);padding:8px 14px;border-radius:10px;font-weight:600}
 #toast{left:50%;top:64px;transform:translateX(-50%);background:var(--text);color:#1c1815;border-radius:10px;padding:10px 16px;max-width:90vw;z-index:30}
 #deitar{inset:0;z-index:40;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:16px;padding:28px;text-align:center}#deitar strong{font-size:26px}#deitar i{width:62px;height:108px;border:4px solid var(--accent);border-radius:14px;margin-bottom:12px;animation:vira 2.4s ease-in-out infinite}
@@ -83,7 +87,7 @@ label,.field{display:grid;gap:6px;font-weight:600;font-size:14px}
   <video id="myCam" class="ui" muted playsinline autoplay hidden></video>
   <div id="stick" class="ui" hidden><i></i></div>
   <aside id="chat" class="ui" hidden><div id="log" aria-live="polite"></div>
-    <form id="say"><input type="text" id="msg" maxlength="400" placeholder="Mandar mensagem" aria-label="Mensagem" autocomplete="off"></form></aside>
+    <form id="say"><label id="anexo" title="Mandar foto ou vídeo" tabindex="0" role="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5.5-5 3.5 3 3-2.5 4 3.5"/></svg><span class="so-leitor">Mandar foto ou vídeo</span><input type="file" id="arquivo" accept="image/*,video/*" multiple hidden></label><input type="text" id="msg" maxlength="400" placeholder="Mandar mensagem" aria-label="Mensagem" autocomplete="off"></form></aside>
   <section id="popTv" class="ui pop" hidden>
     <form id="ytForm" class="field"><label>Link do YouTube<input type="text" id="ytLink" autocomplete="off" placeholder="https://youtu.be/..."></label><button class="primary">Colocar na TV</button></form>
     <div class="row"><button id="ytPause">Pausar</button><button data-seek="-10">Voltar 10 s</button><button data-seek="30">Pular 30 s</button></div>
@@ -101,6 +105,8 @@ label,.field{display:grid;gap:6px;font-weight:600;font-size:14px}
   </section>
   <nav id="bar" class="ui"><button id="mic">Microfone</button><button id="cam">Câmera</button><button id="tvBtn">TV</button><button id="gestBtn">Gestos</button><button id="chatBtn">Chat</button><button id="moreBtn">Mais</button><button id="leave">Sair</button></nav>
 </div>
+<button id="midia" class="ui" hidden></button>
+<div id="ver" role="dialog" aria-label="Foto ou vídeo do chat" hidden><button id="verFecha" class="primary">Fechar</button></div>
 <div id="toast" class="ui" role="status" hidden></div>
 
 <script>
@@ -462,7 +468,7 @@ const nearSeat=()=>{ let b=null,d=1.35; for(const s of seats){ if(Math.abs(s.y-m
 function toggleSit(){ if(me.sit) return stand(); const s=nearSeat(); if(!s) return; back=[me.x,me.y,me.z]; Object.assign(me,{x:s.x,y:s.y,z:s.z,yaw:s.yaw,pitch:0,sit:true,vy:0}); }
 function go(x,y,z,yaw){ me.sit=false; Object.assign(me,{x,y,z,yaw,pitch:0,vy:0}); }
 const typing=()=>['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)&&document.activeElement.type!=='range'&&document.activeElement.type!=='checkbox';
-addEventListener('keydown',e=>{ if(!inCall||typing()){ if(e.code==='Escape') document.activeElement.blur(); return; } if(e.ctrlKey||e.metaKey||e.altKey) return; keys[e.code]=true; if(e.repeat) return; if(isFront()&&e.code==='Escape') return front(false);
+addEventListener('keydown',e=>{ if(!inCall||typing()){ if(e.code==='Escape') document.activeElement.blur(); return; } if(e.ctrlKey||e.metaKey||e.altKey||document.activeElement?.id==='anexo') return; keys[e.code]=true; if(e.repeat) return; if(e.code==='Escape'&&!$('ver').hidden) return fechaMidia(); if(isFront()&&e.code==='Escape') return front(false);
   const a={KeyE:toggleSit,KeyM:()=>$('mic').click(),KeyT:()=>$('tvBtn').click(),KeyV:()=>$('third').click(),KeyF:()=>isFront()?front(false):$('bigTv').click(),Enter:openChat}[e.code]; if(document.activeElement?.tagName==='BUTTON'){ if(e.code==='Enter') return; document.activeElement.blur(); } if(a){ e.preventDefault(); a(); } if(/^Digit[1-4]$/.test(e.code)) emote(+e.code[5]); if(e.code==='Space'||e.code.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup',e=>keys[e.code]=false); addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
 let sens=1; const turn=(dx,dy,k)=>{ me.yaw-=clamp(dx,-120,120)*k*sens; me.pitch=clamp(me.pitch-clamp(dy,-120,120)*k*sens,-1.45,1.45); };
@@ -531,6 +537,8 @@ function receive(p,d){ if(!d||typeof d!=='object') return; p.seen=Date.now();
   else if(d.t==='state'){ p.state={mic:!!d.mic,cam:!!d.cam}; p.state.cam?showCam(p):hideCam(p); refresh(); }
   else if(d.t==='tv') gotTv(d.tv);
   else if(d.t==='chat'&&p.name) chat(p.name,String(d.text).slice(0,400));
+  else if(d.t==='mid'&&p.name) chegaMidia(p,d);
+  else if(d.t==='mp') pedacoMidia(p,d);
   else if(d.t==='ping'&&Array.isArray(d.ids)) d.ids.slice(0,MAX).forEach(id=>validId(id)&&dial(id));
   else if(d.t==='bye') drop(p.id); }
 function drop(id,quiet){ const p=people.get(id); if(!p) return; people.delete(id); if(p.av){ hideCam(p); p.av.dead=true; scene.remove(p.av.g); plates[slotOf(id)-1].write('Quarto '+slotOf(id),'#1c1815','#f6efe6'); if(!quiet) note(p.name+' saiu'); } p.node?.disconnect(); for(const c of [p.call,p.out?.cam,p.out?.tela,p.conn]) try{ c?.close(); }catch{} if(tv.mode==='screen'&&tv.by===id&&!quiet) applyTv({mode:'off',rev:tv.rev+1,by:id}); refresh(); }
@@ -562,9 +570,25 @@ async function deitar(){ if(!touch) return; try{ if(!document.fullscreenElement)
 function checkDeitar(){ const escrevendo=['msg','ytLink'].includes(document.activeElement?.id); $('deitar').hidden=!(touch&&inCall&&emPe.matches&&!ficaEmPe&&!escrevendo); }
 $('deitarBtn').onclick=deitar; $('emPeBtn').onclick=()=>{ ficaEmPe=true; checkDeitar(); }; $('deitarBtn').hidden=!podeVirar; $('deitarTxt').textContent=podeVirar?'Deitado dá pra ver a casa e a galera bem melhor.':'Deitado dá pra ver bem melhor. Se a tela não virar, desligue o bloqueio de rotação do celular.';
 emPe.addEventListener('change',checkDeitar); document.addEventListener('focusout',()=>setTimeout(checkDeitar,300));
-const line=n=>{ $('log').append(n); while($('log').children.length>200) $('log').firstChild.remove(); $('log').scrollTop=1e9; }, mk=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; e.textContent=x; return e; };
+const line=n=>{ $('log').append(n); while($('log').children.length>200){ const v=$('log').firstChild; if(v.dataset?.u) URL.revokeObjectURL(v.dataset.u); v.remove(); } $('log').scrollTop=1e9; }, mk=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; e.textContent=x; return e; };
 const note=t=>line(mk('div','sys',t)); function chat(n,t){ const d=document.createElement('div'); d.append(mk('b','',n),' '+t); line(d); if($('chat').hidden) toast(n+': '+t.slice(0,80)); }
 function toggleChat(s){ $('chat').hidden=!s; $('chatBtn').className=s?'on':''; } function openChat(){ document.exitPointerLock?.(); toggleChat(true); $('msg').focus(); }
+/* fotos e vídeos no chat: vão direto de pessoa pra pessoa, em pedacinhos */
+const FOTO=/^image\/(png|jpeg|webp|gif)$/, VID=/^video\/(mp4|webm|quicktime)$/, LIM=25e6, PED=15000; let midT;
+const elMidia=(mime,u,ctl)=>{ const e=document.createElement(VID.test(mime)?'video':'img'); if(e.tagName==='VIDEO'){ e.playsInline=true; e.controls=!!ctl; e.muted=!ctl; e.loop=!ctl; e.autoplay=true; e.preload='metadata'; } else e.alt='Foto do chat'; e.src=u; return e; };
+function abreMidia(mime,u){ document.exitPointerLock?.(); $('ver').querySelector('img,video')?.remove(); $('ver').append(elMidia(mime,u,true)); $('ver').hidden=false; $('verFecha').focus(); } const fechaMidia=()=>{ $('ver').hidden=true; $('ver').querySelector('img,video')?.remove(); }; $('verFecha').onclick=fechaMidia; $('ver').onclick=e=>e.target===$('ver')&&fechaMidia();
+function mostraMidia(n,mime,blob,meu){ const u=URL.createObjectURL(blob), d=document.createElement('div'), b=document.createElement('button'); d.dataset.u=u; b.type='button'; b.className='mid'; b.setAttribute('aria-label',(VID.test(mime)?'Abrir vídeo':'Abrir foto')+' de '+n); const e=elMidia(mime,u); e.autoplay=false; e.onload=e.onloadeddata=()=>$('log').scrollTop=1e9; b.append(e); b.onclick=()=>abreMidia(mime,u); d.append(mk('b','',n),b); line(d);
+  if(!meu&&$('chat').hidden){ const c=$('midia'); c.replaceChildren(mk('b','',n+(VID.test(mime)?' mandou um vídeo':' mandou uma foto')),elMidia(mime,u)); c.hidden=false; c.onclick=()=>{ c.hidden=true; abreMidia(mime,u); }; clearTimeout(midT); midT=setTimeout(()=>{ c.hidden=true; c.replaceChildren(); },VID.test(mime)?14000:9000); } }
+async function encolhe(f){ if(f.type==='image/gif'&&f.size<6e6) return f; try{ const b=await createImageBitmap(f,{imageOrientation:'from-image'}), k=Math.min(1,1440/Math.max(b.width,b.height)), c=document.createElement('canvas'); c.width=Math.round(b.width*k); c.height=Math.round(b.height*k); c.getContext('2d').drawImage(b,0,0,c.width,c.height); b.close(); const o=await new Promise(r=>c.toBlob(r,'image/webp',.82)); return o&&FOTO.test(o.type)?o:await new Promise(r=>c.toBlob(r,'image/jpeg',.85)); }catch{ return FOTO.test(f.type)?f:null; } }
+let fila=Promise.resolve(); const mandaArquivos=l=>{ for(const f of [...l].slice(0,6)) fila=fila.then(()=>mandaMidia(f)).catch(e=>console.warn('midia',e)); };
+async function mandaMidia(f){ if(!inCall) return; let b=f; if(f.type.startsWith('image/')){ b=await encolhe(f); if(!b) return toast('Não consegui abrir essa foto.'); } else if(!VID.test(f.type)) return toast('Só dá pra mandar foto ou vídeo (MP4, MOV ou WebM).'); if(b.size>LIM) return toast('Esse vídeo é grande demais. O limite é 25 MB.');
+  mostraMidia(myName,b.type,b,true); const para=live(); if(!para.length) return; const buf=new Uint8Array(await b.arrayBuffer()), id=Math.random().toString(36).slice(2,10), grande=b.size>4e5, feito=new Map(para.map(p=>[p,0])); const av=()=>{ if(grande) toast(`Mandando… ${Math.round([...feito.values()].reduce((a,v)=>a+v,0)/feito.size*100)}%`); };
+  await Promise.all(para.map(async p=>{ try{ p.conn.send({t:'mid',id,m:b.type,s:buf.length}); for(let o=0,i=0;o<buf.length;o+=PED,i++){ const dc=p.conn.dataChannel; const t0=Date.now(); while(dc&&dc.bufferedAmount>60000){ if(!p.open||dc.readyState!=='open'||Date.now()-t0>20000) throw new Error('caiu'); await wait(25); } if(people.get(p.id)!==p) throw new Error('saiu'); p.conn.send({t:'mp',id,d:buf.slice(o,o+PED)}); feito.set(p,Math.min(1,(o+PED)/buf.length)); if(i%40===0) av(); } }catch(e){ feito.set(p,1); } })); if(grande) toast(VID.test(b.type)?'Vídeo mandado.':'Foto mandada.'); }
+function chegaMidia(p,d){ if(typeof d.id!=='string'||!(FOTO.test(d.m)||VID.test(d.m))||!(d.s>0&&d.s<=LIM)) return; p.mid??=new Map(); if(p.mid.size>=4) p.mid.delete(p.mid.keys().next().value); p.mid.set(d.id,{m:d.m,s:d.s,n:0,l:[]}); }
+function pedacoMidia(p,d){ const q=p.mid?.get(d.id); if(!q) return; const a=d.d instanceof ArrayBuffer?new Uint8Array(d.d):ArrayBuffer.isView(d.d)?new Uint8Array(d.d.buffer,d.d.byteOffset,d.d.byteLength):null; if(!a) return p.mid.delete(d.id); q.l.push(a.slice()); q.n+=a.length; if(q.n>q.s) return p.mid.delete(d.id); if(q.n===q.s){ p.mid.delete(d.id); mostraMidia(p.name,q.m,new Blob(q.l,{type:q.m})); } }
+$('arquivo').onchange=e=>{ mandaArquivos(e.target.files); e.target.value=''; }; $('anexo').onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('arquivo').click(); } };
+addEventListener('paste',e=>{ if(inCall&&e.clipboardData?.files.length){ e.preventDefault(); mandaArquivos(e.clipboardData.files); } });
+addEventListener('dragover',e=>{ if(inCall&&[...e.dataTransfer.types].includes('Files')){ e.preventDefault(); document.body.classList.add('solta'); } }); addEventListener('dragleave',e=>{ if(!e.relatedTarget) document.body.classList.remove('solta'); }); addEventListener('drop',e=>{ if(!inCall) return; e.preventDefault(); document.body.classList.remove('solta'); if(e.dataTransfer.files.length) mandaArquivos(e.dataTransfer.files); });
 $('chatBtn').onclick=()=>toggleChat($('chat').hidden); $('say').onsubmit=e=>{ e.preventDefault(); const t=$('msg').value.trim(); if(t){ send({t:'chat',text:t}); chat(myName,t); $('msg').value=''; } else $('msg').blur(); };
 $('copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(location.href); toast('Link copiado. Manda pra galera.'); }catch{ toast(location.href); } };
 $('leave').onclick=async()=>{ inCall=false; send({t:'bye'}); await wait(200); peer.destroy(); location.reload(); }; addEventListener('pagehide',()=>{ if(inCall){ send({t:'bye'}); peer.destroy(); } });
