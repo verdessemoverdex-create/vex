@@ -22,7 +22,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .primary{background:var(--accent);color:var(--ink)}
 #tv{position:fixed;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#000;overflow:hidden}
 #tv iframe,#tv video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
-#tv iframe{pointer-events:none}#tv.front iframe{pointer-events:auto}
+#tvEu{position:absolute;inset:0;z-index:2;margin:0;display:grid;place-content:center;text-align:center;background:#141d2b;color:#ffb454;font-size:64px;font-weight:700;line-height:1.35}#tvEu[hidden]{display:none}#tv iframe{pointer-events:none}#tv.front iframe{pointer-events:auto}
 #tv.front{z-index:20;width:100vw!important;height:100dvh!important;visibility:visible!important}#tv.front:not(.gg){transform:none!important}#tv.front.gg{width:2560px!important;height:1440px!important;box-shadow:0 0 0 3000px #000}#tvRes,#pcRes{background:#0009;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:600;align-self:center;font-variant-numeric:tabular-nums}#pcRes{position:absolute;left:14px;top:14px}
 #tvBar{position:fixed;z-index:21;right:14px;top:14px;display:flex;gap:8px;opacity:.55;transition:opacity .2s}#tvBar:hover,#tvBar:focus-within{opacity:1}#tvMic.off{background:var(--red);color:#2b0701}@media(hover:none){#tvBar{opacity:.8}#tvBar button{padding:8px 12px;font-size:14px}}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1}
@@ -93,7 +93,7 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
 </style>
 </head>
 <body>
-<div id="tv" style="visibility:hidden"><div id="yt"></div><video id="tvVideo" muted playsinline autoplay hidden></video></div>
+<div id="tv" style="visibility:hidden"><div id="yt"></div><p id="tvEu" hidden>Você está mostrando a tela inteira.<br>A galera está vendo.</p><video id="tvVideo" muted playsinline autoplay hidden></video></div>
 <div id="tvBar" hidden><span id="tvRes" hidden></span><button id="tvMic">Microfone</button><button id="closeTv" class="primary">Voltar pra casa</button></div>
 <canvas id="view"></canvas>
 
@@ -154,6 +154,6 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
 <script>
 setTimeout(() => { if (!window.__ok) { const s = document.getElementById('status'); s.className = 'err'; s.textContent = 'A casa não carregou. Confira a internet e recarregue a página.'; } }, 60000);
 </script>
-<script type="module" src="app.js?v=64b8e8f5"></script>
+<script type="module" src="app.js?v=dfec1dbf"></script>
 </body>
 </html>
