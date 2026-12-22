@@ -22,6 +22,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .primary{background:var(--accent);color:var(--ink)}
 #tv{position:fixed;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#000;overflow:hidden}
 #tv iframe,#tv video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
+#tv iframe{pointer-events:none}#tv.front iframe{pointer-events:auto}
 #tv.front{z-index:20;transform:none!important;width:100vw;height:100dvh;visibility:visible!important}
 #tvBar{position:fixed;z-index:21;right:14px;top:14px;display:flex;gap:8px;opacity:.55;transition:opacity .2s}#tvBar:hover,#tvBar:focus-within{opacity:1}#tvMic.off{background:var(--red);color:#2b0701}@media(hover:none){#tvBar{opacity:.8}#tvBar button{padding:8px 12px;font-size:14px}}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1}
@@ -373,12 +374,12 @@ async function applyTv(next){
   try{ await loadYt(); }catch{ return toast('O YouTube não abriu. Confira a internet.'); }
   if(tv.mode!=='yt') return;
   $('tv').querySelector('iframe')?.style.setProperty('display','block');
-  if(!yt){ yt=new YT.Player('yt',{width:1280,height:720,videoId:tv.vid,playerVars:{autoplay:1,playsinline:1,rel:0,start:Math.floor(tvTime()),origin:location.origin},events:{
-      onReady(){ ytReady=true; ytVol=-1; syncYt(true); },
+  if(!yt){ yt=new YT.Player('yt',{width:1280,height:720,videoId:tv.vid,playerVars:{autoplay:1,playsinline:1,rel:0,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,start:Math.floor(tvTime()),origin:location.origin},events:{
+      onReady(){ ytReady=true; ytVol=-1; ytMudo=null; syncYt(true); },
       onError(e){ toast([101,150].includes(e.data)?'O dono desse vídeo não deixa passar fora do YouTube. Tente outro.':'Esse vídeo não abriu. Tente outro link.'); } }}); }
   else if(ytReady) sameVid?syncYt(true):yt.loadVideoById(tv.vid,tvTime());
 }
-function syncYt(force){ if(!ytReady||tv.mode!=='yt') return; try{ const id=yt.getVideoData?.()?.video_id; if(id&&id!==tv.vid) yt.loadVideoById(tv.vid,tvTime()); const st=yt.getPlayerState(); if(st===0&&!force) return; if(Math.abs(yt.getCurrentTime()-tvTime())>(force?1:4)) yt.seekTo(tvTime(),true); if(tv.playing&&st!==1&&st!==3) yt.playVideo(); if(!tv.playing&&st===1) yt.pauseVideo(); }catch{} }
+function syncYt(force){ if(!ytReady||tv.mode!=='yt') return; try{ const id=yt.getVideoData?.()?.video_id; if(id&&id!==tv.vid) yt.loadVideoById(tv.vid,tvTime()); const st=yt.getPlayerState(); if(st===0&&!force) return; /* em live não mexe no tempo: cada um já vê o ao vivo */ const vivo=yt.getVideoData?.()?.isLive; if(!vivo&&st!==3&&Math.abs(yt.getCurrentTime()-tvTime())>(force?1.5:6)) yt.seekTo(tvTime(),true); if(tv.playing&&st!==1&&st!==3) yt.playVideo(); if(!tv.playing&&st===1) yt.pauseVideo(); }catch{} }
 function setTv(next){ next.rev=tv.rev+1; next.by=peer.id; applyTv(next); send({t:'tv',tv:tvPacket()}); }
 function goodTv(d){ return d&&['off','yt','screen'].includes(d.mode)&&Number.isFinite(d.rev)&&(d.mode!=='yt'||/^[\w-]{11}$/.test(d.vid))&&(d.mode!=='screen'||validId(d.by)); }
 function gotTv(d){ if(!goodTv(d)||d.rev<tv.rev||(d.rev===tv.rev&&!(String(d.by)<String(tv.by)))) return; applyTv({mode:d.mode,rev:d.rev,by:d.by,vid:d.vid,playing:!!d.playing,time:clamp(+d.time||0,0,1e6)}); }
@@ -527,8 +528,8 @@ function mixAudio(){ if(!ctx) return; const t=ctx.currentTime, z=zone(me.x,me.y,
     const P=p.pan, X=prox?q.x:me.x+fx, Z=prox?q.z:me.z+fz; if(P.positionX){ P.positionX.value=X; P.positionY.value=q.y+1.6; P.positionZ.value=Z; } else P.setPosition(X,q.y+1.6,Z);
     p.an.getByteTimeDomainData(p.buf); let m=0; for(const v of p.buf) m=Math.max(m,Math.abs(v-128)); p.level+=(clamp(m/40,0,1)-p.level)*.45; }
   const d=Math.hypot(me.x-TVX,me.z,(me.y-0)*2), v=$('tvVol').value/100*($('tv').classList.contains('front')?1:.12*(z==='baixo')+falloff(d,34)*(z==='baixo'?.88:.18)); tvSound?.gain.setTargetAtTime(v,t,.1);
-  const yv=Math.round(v*100); if(ytReady&&Math.abs(yv-ytVol)>1){ ytVol=yv; try{ yt.setVolume(yv); yv<2?yt.mute():yt.unMute(); }catch{} } }
-let ytVol=-1;
+  const yv=Math.round(v*100); if(ytReady&&Math.abs(yv-ytVol)>1){ ytVol=yv; try{ yt.setVolume(yv); const m=yv<2; if(m!==ytMudo){ ytMudo=m; m?yt.mute():yt.unMute(); } }catch{} } }
+let ytVol=-1, ytMudo=null;
 function showScreen(){ const mine=tv.by===peer.id, s=mine?share:people.get(tv.by)?.tela, v=$('tvVideo'); if(v.srcObject!==(s||null)){ v.srcObject=s||null; tvSound?.disconnect(); tvSound=null; if(s&&!mine&&s.getAudioTracks().length){ tvSound=ctx.createGain(); tvSound.gain.value=0; ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks())).connect(tvSound).connect(ctx.destination); } } if(s) v.play().catch(()=>{}); }
 function showCam(p){ if(p.av&&p.camS&&p.state.cam) setFace(p.av,p.camS); }
 function hideCam(p){ if(p.av) setFace(p.av,null); }
