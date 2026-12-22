@@ -28,7 +28,7 @@ let ratio = 1; const idealRatio = () => leve() ? .8 : Math.min(devicePixelRatio,
 let aoMudar=()=>{};
 function resize(){ renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); aoMudar(); }
 addEventListener('resize', ()=>{ resize(); telaCheia(); }); resize();
-const VER='943dc88a', vq=u=>/^(mundo|pessoas)\//.test(u)?u+'?v='+VER:u; THREE.DefaultLoadingManager.setURLModifier(vq);
+const VER='591e3a56', vq=u=>/^(mundo|pessoas)\//.test(u)?u+'?v='+VER:u; THREE.DefaultLoadingManager.setURLModifier(vq);
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); const texL = new THREE.TextureLoader();
 const tex = (n, srgb, rep=true) => { const t = texL.load('mundo/'+n+'.webp'); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = touch ? 4 : 8; return t; };
 let prog=0; const passo=(p,n)=>p.then(v=>{ prog+=n; const e=$('carga'); if(e) e.textContent=`Montando a casa… ${Math.min(99,Math.round(prog))}%`; return v; });
@@ -895,15 +895,15 @@ let faceT; function fazCara(n){ me.face=me.face===n&&n<11?0:n; clearTimeout(face
 if(touch){ const b=$('pula'); b.onpointerdown=e=>{ e.preventDefault(); keys.Space=true; }; for(const ev of['pointerup','pointercancel','pointerleave']) b.addEventListener(ev,()=>keys.Space=false); }
 let toastT; function toast(t){ $('toast').textContent=t; $('toast').hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>$('toast').hidden=true,4500); }
 let hash=''; try{ hash=decodeURIComponent(location.hash.slice(1)); }catch{}
-$('code').value=clean(hash)||'sdb'; $('name').value=store.get('sdb-nome')||'';
-$('join').onsubmit=async e=>{ e.preventDefault(); myName=$('name').value.trim(); room=clean($('code').value); if(!myName||!room) return status('Preencha seu nome e o nome da casa.',true); if(!window.Peer) return status('Não carregou tudo. Recarregue a página.',true); if(!navigator.mediaDevices) return status('Abra o site por um endereço https pra usar o microfone.',true);
+ $('name').value=store.get('sdb-nome')||'';
+$('join').onsubmit=async e=>{ e.preventDefault(); myName=$('name').value.trim(); room='sdb'; if(!myName) return status('Preencha seu nome.',true); if(!window.Peer) return status('Não carregou tudo. Recarregue a página.',true); if(!navigator.mediaDevices) return status('Abra o site por um endereço https pra usar o microfone.',true);
   $('enter').disabled=true; store.set('sdb-nome',myName); store.set('sdb-pessoa',JSON.stringify(look));
   try{ deitar(); await setupAudio(); status('Entrando…'); await Promise.race([casa.abre(room),wait(2500)]); await claim(); start(); }catch(err){ console.warn(err); status(err.message==='cheia'?`A casa está cheia (${MAX} pessoas).`:'Não consegui conectar. Tente de novo daqui a pouco.',true); $('enter').disabled=false; } };
 async function setupAudio(){ if(out) return; try{ ctx=new AudioContext({sampleRate:48000,latencyHint:'interactive'}); }catch{ ctx=new AudioContext(); } await ctx.resume(); mixOut=ctx.createMediaStreamDestination(); mixOut.channelCount=1; micGain=ctx.createGain(); micGain.connect(mixOut); out=mixOut.stream; status('Permita o microfone no aviso do navegador.'); await openMic(); }
 async function openMic(){ try{ const s=await abreMic(); micTrack=s.getAudioTracks()[0]; micOn=true; micTrack.onended=()=>{ micTrack=null; micOn=false; announce(); }; }catch{ micTrack=null; micOn=false; } }
 /* 12 vagas com nome fixo: pego a primeira livre. A vaga também é o número do quarto. */
 async function claim(){ for(let n=1;n<=MAX;n++){ const got=await new Promise((ok,no)=>{ const p=new Peer(idFor(n),PEER_OPTIONS), t=setTimeout(()=>{ p.destroy(); no(new Error('tempo')); },15000); p.once('open',()=>{ clearTimeout(t); peer=p; ok(true); }); p.on('error',er=>{ if(peer===p) return; clearTimeout(t); p.destroy(); er.type==='unavailable-id'?ok(false):no(er); }); p.on('connection',incoming); p.on('call',answer); }); if(got){ mySlot=n; return; } } throw new Error('cheia'); }
-function start(){ inCall=true; history.replaceState(null,'','#'+room); $('home').hidden=true; $('game').hidden=false; preview.dead=true; scene.remove(preview.g); myAv=makeAvatar(look); vivos.add(myAv.g); poeClima(clima); myAv.tag.visible=false; scene.add(myAv.g);
+function start(){ inCall=true; history.replaceState(null,'',location.pathname+location.search); $('home').hidden=true; $('game').hidden=false; preview.dead=true; scene.remove(preview.g); myAv=makeAvatar(look); vivos.add(myAv.g); poeClima(clima); myAv.tag.visible=false; scene.add(myAv.g);
   { const a=mySlot*2.618; go(Math.sin(a)*1.7,.05,4.8+Math.cos(a)*1.7,a); } checkDeitar();
   peer.on('error',er=>{ if(er.type==='peer-unavailable'){ const id=(String(er.message).match(/sdbworld-[a-z0-9-]+/)||[])[0], p=people.get(id); if(p&&!p.open) drop(id); } });
   peer.on('disconnected',async()=>{ await wait(2000); if(inCall&&!peer.destroyed&&peer.disconnected) peer.reconnect(); });
