@@ -412,7 +412,7 @@ function makeAvatar(l){
     g.add(m); av.ready=true; av.onready?.(); }).catch(e=>console.warn('pessoa',e));
   return av;
 }
-const qa=new THREE.Quaternion(), qb=new THREE.Quaternion(), qr=new THREE.Quaternion(), vx=new THREE.Vector3(), UPV=new THREE.Vector3(0,1,0);
+const vh=new THREE.Vector3(), qa=new THREE.Quaternion(), qb=new THREE.Quaternion(), qr=new THREE.Quaternion(), vx=new THREE.Vector3(), UPV=new THREE.Vector3(0,1,0);
 /* gira um osso em torno de um eixo do mundo */
 function bend(b,axis,a){ if(Math.abs(a)<1e-4) return; b.parent.getWorldQuaternion(qa); qb.copy(qa).invert(); qr.setFromAxisAngle(axis,a); b.quaternion.premultiply(qa).premultiply(qr).premultiply(qb); b.updateMatrixWorld(true); }
 const EMOTE={1:'acenar',2:'dancar',3:'palmas',4:'comemorar'};
@@ -426,7 +426,7 @@ function animate(av,dt,t,s){ // s:{speed,dir,emote,sit,pitch,level,hold,first}
   const back=Math.abs(s.dir||0)>2?-1:1, wa=clamp(sp/(av.f?1.29:1.4),.5,1.75)*back, ru=clamp(sp/3.07,.7,1.6)*back; for(const x of A.andar) x.timeScale=wa; for(const x of A.correr) x.timeScale=ru;
   av.mix.update(dt);
   let side=sp>.2&&!s.sit?(s.dir||0):0; if(back<0) side-=Math.sign(side)*Math.PI; side=clamp(side,-1.1,1.1); av.turn+=(side-av.turn)*k; av.model.rotation.y=Math.PI+av.turn;
-  av.model.position.z=s.first?.06:0; av.g.updateMatrixWorld(true); const B=av.B;
+  av.model.position.set(0,0,0); av.g.updateMatrixWorld(true); { const h=av.B.Bip01_Head.getWorldPosition(vh); av.g.worldToLocal(h); av.hy=h.y; if(s.first){ /* o pescoço fica sempre atrás dos olhos, até correndo */ av.model.position.set(-h.x,0,.13-h.z); av.g.updateMatrixWorld(true); } } const B=av.B;
   if(Math.abs(av.turn)>.01) bend(B.Bip01_Spine1,UPV,-av.turn);
   vx.set(1,0,0).applyQuaternion(av.g.quaternion); const p=clamp(s.pitch||0,-1,1); bend(B.Bip01_Neck,vx,p*.3); bend(B.Bip01_Head,vx,p*.42);
   if(s.first&&!s.sit&&sp<.2&&!em){ const q=clamp((-(s.pitch||0)-.45)/.5,0,1); if(q>0) for(const S of ['L','R']){ bend(B[`Bip01_${S}_UpperArm`],vx,q*.55); bend(B[`Bip01_${S}_Forearm`],vx,q*.75); } } /* mostra as mãos ao olhar pra baixo */
@@ -455,12 +455,14 @@ function step(dt){
   if(n>.15&&me.sit) stand(); if(n>.15&&me.emote) me.emote=0;
   if(me.sit){ me.speed=0; return; }
   const sp=(keys.ShiftLeft||keys.ShiftRight||n>.97&&touch?4.6:2.2), dx=(-Math.sin(me.yaw)*f+Math.cos(me.yaw)*r)*sp*dt, dz=(-Math.cos(me.yaw)*f-Math.sin(me.yaw)*r)*sp*dt, ox=me.x, oz=me.z;
-  if(dx&&!hits(me.x+dx,me.z,me.y)&&floorAt(me.x+dx,me.z,me.y)!==null) me.x+=dx;
-  if(dz&&!hits(me.x,me.z+dz,me.y)&&floorAt(me.x,me.z+dz,me.y)!==null) me.z+=dz;
+  if(dx&&!hits(me.x+dx,me.z,me.y)&&!esbarra(me.x+dx,me.z)&&floorAt(me.x+dx,me.z,me.y)!==null) me.x+=dx;
+  if(dz&&!hits(me.x,me.z+dz,me.y)&&!esbarra(me.x,me.z+dz)&&floorAt(me.x,me.z+dz,me.y)!==null) me.z+=dz;
   me.speed=dt?Math.hypot(me.x-ox,me.z-oz)/dt:0; if(n>.15) me.dir=Math.atan2(-r,f);
   const fl=floorAt(me.x,me.z,me.y)??me.y; me.vy-=14*dt; me.y+=me.vy*dt;
   if(me.y<=fl||(me.vy<=0&&me.y-fl<.28)){ me.y=me.y<fl?Math.min(fl,me.y+Math.max(.02,dt*9)):fl; if(me.vy<0) me.vy=0; if(keys.Space){ me.vy=4.4; me.y+=.3*0; me.jump=true; } }
 }
+/* não atravessa as pessoas, mas sempre deixa sair de perto */
+function esbarra(x,z){ for(const p of people.values()){ if(!p.placed||p.sit||Math.abs(p.to.y-me.y)>1.2) continue; const d=Math.hypot(p.to.x-x,p.to.z-z); if(d<.42&&d<Math.hypot(p.to.x-me.x,p.to.z-me.z)) return true; } return false; }
 let back=null;
 function stand(){ if(!me.sit) return; me.sit=false; if(back){ me.x=back[0]; me.y=back[1]; me.z=back[2]; } }
 const taken=s=>[...people.values()].some(p=>p.av&&Math.hypot(p.to.x-s.x,p.to.z-s.z)<.35&&Math.abs(p.to.y-s.y)<1);
@@ -605,7 +607,7 @@ let prev=performance.now(), slow=0, seatT=0;
 function frame(now){ const raw=(now-prev)/1000, dt=Math.min(.05,raw), t=now/1000; prev=now;
   if(!inCall){ camera.position.set(.35,1.55,3.55); const wide=innerWidth>700; camera.rotation.set(-.07,wide?1.62:1.25,0); if(wide) camera.setViewOffset(innerWidth+440,innerHeight,0,0,innerWidth,innerHeight); else camera.clearViewOffset(); animate(preview,dt,t,{speed:0,emote:Math.floor(t)%9<3?1:0}); }
   else { if(camera.view) camera.clearViewOffset();
-    if(!isFront()) step(dt); const h=me.sit?1.2:eye; let ex=me.x, ey=me.y+h, ez=me.z;
+    if(!isFront()) step(dt); const h=me.sit?clamp((myAv.hy||1.13)+.07,.9,1.4):clamp((myAv.headY||1.55)+.08,1.5,1.82); let ex=me.x, ey=me.y+h, ez=me.z;
     if(third){ const c=Math.cos(me.pitch), bx=Math.sin(me.yaw)*c, by=-Math.sin(me.pitch), bz=Math.cos(me.yaw)*c; let d=.3; for(;d<2.9;d+=.12){ const X=ex+bx*d,Y=ey+.15+by*d,Z=ez+bz*d; if(Y<me.y+.2||(me.y<UP-1&&inHouse(X,Z)&&Y>UP-.35)||Y>ROOF-.15&&inHouse(X,Z)||solids.some(s=>X>s[0]-.15&&X<s[1]+.15&&Y>s[2]&&Y<s[3]&&Z>s[4]-.15&&Z<s[5]+.15)) break; } d=Math.max(.3,d-.12); ex+=bx*d; ey+=.15+by*d; ez+=bz*d; }
     const k=1-Math.exp(-dt*22); camera.position.set(ex,Math.abs(ey-camera.position.y)>1?ey:camera.position.y+(ey-camera.position.y)*k,ez); camera.rotation.set(me.pitch,me.yaw,0);
     me.first=!third; myAv.g.position.set(me.x,me.y,me.z); myAv.g.rotation.y=me.yaw; micLevel(); animate(myAv,dt,t,me); frustum.setFromProjectionMatrix(fm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
