@@ -379,7 +379,8 @@ async function applyTv(next){
       onError(e){ toast([101,150].includes(e.data)?'O dono desse vídeo não deixa passar fora do YouTube. Tente outro.':'Esse vídeo não abriu. Tente outro link.'); } }}); }
   else if(ytReady) sameVid?syncYt(true):yt.loadVideoById(tv.vid,tvTime());
 }
-function syncYt(force){ if(!ytReady||tv.mode!=='yt') return; try{ const id=yt.getVideoData?.()?.video_id; if(id&&id!==tv.vid) yt.loadVideoById(tv.vid,tvTime()); const st=yt.getPlayerState(); if(st===0&&!force) return; /* em live não mexe no tempo: cada um já vê o ao vivo */ const vivo=yt.getVideoData?.()?.isLive; if(!vivo&&st!==3&&Math.abs(yt.getCurrentTime()-tvTime())>(force?1.5:6)) yt.seekTo(tvTime(),true); if(tv.playing&&st!==1&&st!==3) yt.playVideo(); if(!tv.playing&&st===1) yt.pauseVideo(); }catch{} }
+let pulo={v:'',n:0};
+function syncYt(force){ if(!ytReady||tv.mode!=='yt') return; try{ const id=yt.getVideoData?.()?.video_id; if(id&&id!==tv.vid) yt.loadVideoById(tv.vid,tvTime()); const st=yt.getPlayerState(); if(st===0&&!force) return; /* em live não mexe no tempo: cada um já vê o ao vivo */ const vivo=yt.getVideoData?.()?.isLive, fora=Math.abs(yt.getCurrentTime()-tvTime()); if(pulo.v!==tv.vid) pulo={v:tv.vid,n:0}; if(fora<3) pulo.n=0; /* se pular não adianta, é live: para de tentar */ if(!vivo&&st!==3&&st!==-1&&pulo.n<2&&fora>(force?1.5:6)){ pulo.n++; yt.seekTo(tvTime(),true); } if(tv.playing&&st!==1&&st!==3) yt.playVideo(); if(!tv.playing&&st===1) yt.pauseVideo(); }catch{} }
 function setTv(next){ next.rev=tv.rev+1; next.by=peer.id; applyTv(next); send({t:'tv',tv:tvPacket()}); }
 function goodTv(d){ return d&&['off','yt','screen'].includes(d.mode)&&Number.isFinite(d.rev)&&(d.mode!=='yt'||/^[\w-]{11}$/.test(d.vid))&&(d.mode!=='screen'||validId(d.by)); }
 function gotTv(d){ if(!goodTv(d)||d.rev<tv.rev||(d.rev===tv.rev&&!(String(d.by)<String(tv.by)))) return; applyTv({mode:d.mode,rev:d.rev,by:d.by,vid:d.vid,playing:!!d.playing,time:clamp(+d.time||0,0,1e6)}); }
