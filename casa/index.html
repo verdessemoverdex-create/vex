@@ -23,7 +23,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #tv{position:fixed;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#000;overflow:hidden}
 #tv iframe,#tv video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
 #tv iframe{pointer-events:none}#tv.front iframe{pointer-events:auto}
-#tv.front{z-index:20;transform:none!important;width:100vw;height:100dvh;visibility:visible!important}
+#tv.front{z-index:20;width:100vw!important;height:100dvh!important;visibility:visible!important}#tv.front:not(.gg){transform:none!important}#tv.front.gg{width:2560px!important;height:1440px!important;box-shadow:0 0 0 3000px #000}#tvRes,#pcRes{background:#0009;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:600;align-self:center;font-variant-numeric:tabular-nums}#pcRes{position:absolute;left:14px;top:14px}
 #tvBar{position:fixed;z-index:21;right:14px;top:14px;display:flex;gap:8px;opacity:.55;transition:opacity .2s}#tvBar:hover,#tvBar:focus-within{opacity:1}#tvMic.off{background:var(--red);color:#2b0701}@media(hover:none){#tvBar{opacity:.8}#tvBar button{padding:8px 12px;font-size:14px}}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1}
 .ui{position:fixed;z-index:5}
@@ -94,7 +94,7 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
 </head>
 <body>
 <div id="tv" style="visibility:hidden"><div id="yt"></div><video id="tvVideo" muted playsinline autoplay hidden></video></div>
-<div id="tvBar" hidden><button id="tvMic">Microfone</button><button id="closeTv" class="primary">Voltar pra casa</button></div>
+<div id="tvBar" hidden><span id="tvRes" hidden></span><button id="tvMic">Microfone</button><button id="closeTv" class="primary">Voltar pra casa</button></div>
 <canvas id="view"></canvas>
 
 <main id="home" class="ui"><form id="join">
@@ -116,7 +116,7 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
   <div id="mao" class="ui" hidden><button id="maoUsa" class="primary">Comer</button><button id="maoLarga">Largar</button></div>
   <div id="campo" class="ui" hidden><button id="zera">Zerar placar</button></div><button id="chuta" class="ui primary" hidden>Chutar</button>
   <div id="sinHud" class="ui" hidden><span id="sinPts"></span><div class="row"><button id="sinTaco" class="primary">Tacada<i id="sinForca"></i></button><button id="sinTopo">Ver de cima</button><button id="sinArruma">Arrumar</button><button id="sinSai">Sair</button></div></div>
-  <section id="popPc" class="ui pop" hidden><strong id="pcNome"></strong><p>Abra o TikTok ou a Twitch numa aba do seu navegador, já com a sua conta, e mostre essa aba aqui. Quem estiver perto vê junto.</p><button id="pcMostra" class="primary">Mostrar minha tela aqui</button><div class="row"><a class="btn" href="https://www.tiktok.com/tiktokstudio" target="_blank" rel="noopener">Abrir TikTok Studio</a><a class="btn" href="https://livecenter.tiktok.com" target="_blank" rel="noopener">Abrir LIVE Center</a><a class="btn" href="https://dashboard.twitch.tv" target="_blank" rel="noopener">Abrir Twitch</a></div><button id="pcNao">Fechar</button></section>
+  <section id="popPc" class="ui pop" hidden><strong id="pcNome"></strong><p>Abra o TikTok ou a Twitch numa aba do seu navegador, já com a sua conta, e mostre essa aba aqui. Quem estiver perto vê junto.</p><button id="pcMostra" class="primary">Mostrar minha tela aqui</button><div class="row"><button type="button" data-tela="nitido">Nitidez, até 2K</button><button type="button" data-tela="jogo">Jogo, até 60 fps</button></div><div class="row"><a class="btn" href="https://www.tiktok.com/tiktokstudio" target="_blank" rel="noopener">Abrir TikTok Studio</a><a class="btn" href="https://livecenter.tiktok.com" target="_blank" rel="noopener">Abrir LIVE Center</a><a class="btn" href="https://dashboard.twitch.tv" target="_blank" rel="noopener">Abrir Twitch</a></div><button id="pcNao">Fechar</button></section>
   <section id="popGel" class="ui pop" hidden><strong>Geladeira</strong><div class="row"><button data-gel="chimarrao">Chimarrão</button><button data-gel="agua">Água</button><button data-gel="suco">Suco</button><button data-gel="refri">Refri</button><button data-gel="leite">Leite</button><button data-gel="cafe">Café</button></div><div class="row"><button data-gel="acai">Açaí</button><button data-gel="paodequeijo">Pão de queijo</button><button data-gel="coxinha">Coxinha</button><button data-gel="espetinho">Espetinho</button><button data-gel="sanduiche">Sanduíche</button><button data-gel="hamburguer">Hambúrguer</button><button data-gel="pizza">Pizza</button></div><div class="row"><button data-gel="brigadeiro">Brigadeiro</button><button data-gel="bolo">Bolo de cenoura</button><button data-gel="pudim">Pudim</button><button data-gel="sorvete">Sorvete</button><button data-gel="maca">Maçã</button><button data-gel="banana">Banana</button></div><button data-gel="">Fechar</button></section>
   <video id="myCam" class="ui" muted playsinline autoplay hidden></video>
   <div id="stick" class="ui" hidden><i></i></div>
@@ -126,6 +126,7 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
     <form id="ytForm" class="field"><label>Link do YouTube<input type="text" id="ytLink" autocomplete="off" placeholder="https://youtu.be/..."></label><button class="primary">Colocar na TV</button></form>
     <div class="row"><button id="ytPause">Pausar</button><button data-seek="-10">Voltar 10 s</button><button data-seek="30">Pular 30 s</button></div>
     <div class="row"><button id="shareScreen">Mostrar minha tela</button><button id="bigTv">TV em tela cheia</button><button id="tvOff">Desligar TV</button></div>
+    <div class="field">Quando você mostrar a tela<div class="row"><button type="button" data-tela="nitido">Nitidez, até 2K</button><button type="button" data-tela="jogo">Jogo, até 60 fps</button></div></div>
     <label>Volume da TV pra você<input type="range" id="tvVol" min="0" max="100" value="60"></label>
   </section>
   <section id="popGest" class="ui pop" hidden><div class="row">
@@ -144,7 +145,7 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
 </div>
 <button id="midia" class="ui" hidden></button>
 <div id="ver" role="dialog" aria-label="Foto ou vídeo do chat" hidden><button id="verFecha" class="primary">Fechar</button></div>
-<div id="pcFrente" hidden><video id="pcVideo" muted playsinline autoplay></video><button id="pcFecha" class="primary">Voltar pro quarto</button></div>
+<div id="pcFrente" hidden><span id="pcRes" hidden></span><video id="pcVideo" muted playsinline autoplay></video><button id="pcFecha" class="primary">Voltar pro quarto</button></div>
 <div id="leitor" hidden><header><strong id="livNum"></strong><a id="livBusca" target="_blank" rel="noopener">Procurar na internet</a><button id="livFecha" class="primary">Fechar</button></header>
   <div id="livroCaixa"><canvas id="pgE"></canvas><canvas id="pgD"></canvas></div>
   <form id="livForm"><button type="button" id="livAnt" aria-label="Página anterior">Voltar</button><input type="text" id="livLink" placeholder="Cole o link de um PDF" autocomplete="off" aria-label="Link do PDF"><button class="primary">Abrir link</button><label class="btn">Escolher arquivo<input type="file" id="livArq" accept="application/pdf" hidden></label><button type="button" id="livProx" aria-label="Próxima página">Avançar</button></form><p id="livMsg" role="status"></p></div>
@@ -153,6 +154,6 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
 <script>
 setTimeout(() => { if (!window.__ok) { const s = document.getElementById('status'); s.className = 'err'; s.textContent = 'A casa não carregou. Confira a internet e recarregue a página.'; } }, 60000);
 </script>
-<script type="module" src="app.js?v=325eedd9"></script>
+<script type="module" src="app.js?v=bb115d4f"></script>
 </body>
 </html>
