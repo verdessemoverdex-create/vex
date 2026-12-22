@@ -135,7 +135,8 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
     <div class="row"><button id="goRoom">Ir pro meu quarto</button><button id="goTv">Ir pra TV</button><button id="goEst">Ir pro estúdio</button><button id="goOut">Ir pra piscina</button><button id="goQuadra">Ir pra quadra</button><button id="third">Ver meu boneco</button></div>
     <div class="field">Paisagem<div class="row"><button data-clima="por" class="on">Pôr do sol</button><button data-clima="dia">Dia</button><button data-clima="noite">Noite</button><button data-clima="chuva">Chuva</button></div></div>
     <label class="check"><input type="checkbox" id="prox" checked>Voz por aproximação</label>
-    <label class="check"><input type="checkbox" id="ruido" checked>Supressão de ruído na minha voz</label>
+    <label>Volume das pessoas<input type="range" id="vozVol" min="0" max="200" value="100"></label>
+    <div class="field">Supressão de ruído na minha voz<div class="row"><button type="button" data-filtro="nao">Desligada</button><button type="button" data-filtro="leve">Leve</button><button type="button" data-filtro="forte">Forte</button></div></div>
     <label class="check"><input type="checkbox" id="sons" checked>Sons da casa</label>
     <label class="check"><input type="checkbox" id="light">Gráfico leve</label>
     <label>Velocidade do olhar<input type="range" id="sens" min="3" max="25" value="10"></label>
@@ -155,6 +156,6 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
 <script>
 setTimeout(() => { if (!window.__ok) { const s = document.getElementById('status'); s.className = 'err'; s.textContent = 'A casa não carregou. Confira a internet e recarregue a página.'; } }, 60000);
 </script>
-<script type="module" src="app.js?v=dd5a0e2c"></script>
+<script type="module" src="app.js?v=37a8ca4e"></script>
 </body>
 </html>
