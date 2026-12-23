@@ -3,7 +3,7 @@ import {initializeApp} from '../casa/conta/firebase-app.js';
 import {initializeFirestore,memoryLocalCache,doc,getDoc,writeBatch} from '../casa/conta/firebase-firestore.js';
 export const app=initializeApp({apiKey:'AIzaSyDxvKfhMRC9PQsb0haV1ZDZUQi76aCStvM',authDomain:'sdb-world.firebaseapp.com',projectId:'sdb-world',storageBucket:'sdb-world.firebasestorage.app',messagingSenderId:'265182660753',appId:'1:265182660753:web:d1ff089e34e7db26479730'});
 export const db=initializeFirestore(app,{localCache:memoryLocalCache()});
-export const PARTE=900000, MAX=25e6, TETO=600e6;
+export const PARTE=900000, MAX=60e6, TETO=600e6;
 export const $=i=>document.getElementById(i);
 export const mk=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
 export const NOMES={tiktok:'TikTok',instagram:'Instagram',youtube:'YouTube',foto:'Foto',video:'Vídeo'};
@@ -94,6 +94,8 @@ export function player(x){ const l=leLink(x.url); if(l.erro||!l.url||l.tipo!==x.
   if(l.tipo==='youtube'){ const id=u.searchParams.get('v')||u.pathname.split('/')[2]; return moldura(`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`,'Vídeo do YouTube'); }
   if(l.tipo==='tiktok') return moldura(`https://www.tiktok.com/player/v1/${u.pathname.split('/')[3]}?autoplay=1&loop=1&rel=0&music_info=1&description=1`,'Vídeo do TikTok');
   const f=moldura(l.url+'embed/','Post do Instagram'); f.className='ig'; return f; }
+/* ---- baixa o arquivo em pedaços, 4 de cada vez; null = ainda está subindo ---- */
+export async function baixaPartes(x,anda){ const P=Array(x.n); let i=0,ok=0,falta=false; await Promise.all([0,1,2,3].map(async()=>{ while(i<x.n&&!falta){ const k=i++, d=await getDoc(doc(db,'react',x.id,'partes',String(k))); if(!d.exists()){ falta=true; return; } P[k]=d.data().b.toUint8Array(); anda?.(++ok/x.n); } })); return falta?null:new Blob(P,{type:x.mime}); }
 /* ---- apagar de vez: arquivo, dados de quem mandou e espaço usado ---- */
 export async function apagaTudo(x){
   const D=(...p)=>doc(db,...p);
