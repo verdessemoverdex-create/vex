@@ -1,4 +1,4 @@
-import {app,db,$,mk,NOMES,fichaLink,leLink,player,apagaTudo} from '../comum.js';
+import {app,db,$,mk,NOMES,fichaLink,leLink,player,apagaTudo} from '../comum.js?v=2';
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,onAuthStateChanged,signInWithEmailAndPassword,signOut} from '../../casa/conta/firebase-auth.js';
 import {doc,getDoc,getDocs,collection,query,orderBy,limit,onSnapshot} from '../../casa/conta/firebase-firestore.js';
 const DONO='9SSKWJx82egU5vacYeAvRF36OJm1', auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]}), I=new Map(), K=new Map(), ms=t=>t?.toMillis?.()||Date.now();

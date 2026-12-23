@@ -91,7 +91,7 @@ export function avatar(nome,foto){ const a=mk('span','av'); if(/^data:image\/jpe
 /* ---- player: toca dentro do site ---- */
 const moldura=(src,t)=>{ const f=mk('iframe'); f.title=t; f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen=true; f.referrerPolicy='strict-origin-when-cross-origin'; f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox'); f.src=src; return f; };
 export function player(x){ const l=leLink(x.url); if(l.erro||!l.url||l.tipo!==x.tipo) return null; const u=new URL(l.url);
-  if(l.tipo==='youtube'){ const id=u.searchParams.get('v')||u.pathname.split('/')[2]; return moldura(`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0`,'Vídeo do YouTube'); }
+  if(l.tipo==='youtube'){ const id=u.searchParams.get('v')||u.pathname.split('/')[2]; return moldura(`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`,'Vídeo do YouTube'); }
   if(l.tipo==='tiktok') return moldura(`https://www.tiktok.com/player/v1/${u.pathname.split('/')[3]}?autoplay=1&loop=1&rel=0&music_info=1&description=1`,'Vídeo do TikTok');
   const f=moldura(l.url+'embed/','Post do Instagram'); f.className='ig'; return f; }
 /* ---- apagar de vez: arquivo, dados de quem mandou e espaço usado ---- */

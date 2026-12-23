@@ -1,4 +1,4 @@
-import {db,$,mk,PARTE,MAX,TETO,NOMES,leLink,fichaLink,textoRuim,temLink,notaFoto,notaVideo,encolhe,paraURL,avatar,LIM,sexual,meusCodigos} from './comum.js';
+import {db,$,mk,PARTE,MAX,TETO,NOMES,leLink,fichaLink,textoRuim,temLink,notaFoto,notaVideo,encolhe,paraURL,avatar,LIM,sexual,meusCodigos} from './comum.js?v=2';
 import {doc,getDoc,setDoc,collection,writeBatch,serverTimestamp,onSnapshot,Bytes} from '../casa/conta/firebase-firestore.js';
 const G=k=>{ try{ return localStorage.getItem(k)||''; }catch{ return ''; } }, P=(k,v)=>{ try{ localStorage.setItem(k,v); }catch{} };
 const T={arquivo:null,tipo:'',foto:G('react-foto'),aba:'L',url:null,ocupado:false,ver:0};
@@ -41,7 +41,7 @@ $('f').onsubmit=async e=>{ e.preventDefault(); if(T.ocupado) return;
       const r=textoRuim(x.titulo); if(r) return falta(`O filtro barrou esse link: ${r}.`);
       diz('Mandando…'); const b=writeBatch(db); b.set(ref,{...base,tipo:l.tipo,url:x.url}); b.set(doc(db,'reactquem',ref.id),quem); await b.commit(); }
     else{ diz('Passando no filtro…'); let b=T.arquivo,n; 
-      try{ if(T.tipo==='foto'){ b=await encolhe(b,1600,PARTE); n=await notaFoto(b); } else n=await notaVideo(b,16,barra); }catch(er){ console.warn(er); return falta('Não consegui conferir esse arquivo aqui. Tenta outro, ou outro navegador.'); }
+      try{ if(T.tipo==='foto'){ b=await encolhe(b,1920,PARTE); n=await notaFoto(b); } else n=await notaVideo(b,16,barra); }catch(er){ console.warn(er); return falta('Não consegui conferir esse arquivo aqui. Tenta outro, ou outro navegador.'); }
       if(sexual(n,LIM.manda)) return falta('O filtro barrou: parece conteúdo adulto.');
       diz('Mandando…'); barra(0); try{ base.mini=await paraURL(await encolhe(T.tipo==='foto'?b:n.capa,260,14000)); }catch{}
       await gravaMidia(ref,{...base,tipo:T.tipo,mime:T.tipo==='foto'?'image/jpeg':b.type,n:Math.ceil(b.size/PARTE),bytes:b.size},quem,b); }
