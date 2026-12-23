@@ -20,14 +20,26 @@ service cloud.firestore {
 
     // ---- mensagens ----
     function msgBoa() {
-      return novo().keys().hasOnly(['uid', 'nome', 'usuario', 'texto', 'img', 'sens', 'bot', 't', 'mod'])
+      return novo().keys().hasOnly(['uid', 'nome', 'usuario', 'texto', 'img', 'sens', 'bot', 'anexo', 't', 'mod'])
         && novo().uid == request.auth.uid && novo().nome == eu().nome && novo().usuario == eu().usuario
         && novo().texto is string && novo().texto.size() <= 1000
-        && (novo().texto.size() > 0 || 'img' in novo())
+        && (novo().texto.size() > 0 || 'img' in novo() || 'anexo' in novo())
+        && (!('anexo' in novo()) || anexoBom(novo().anexo))
         && (!('img' in novo()) || (novo().img is string && novo().img.size() <= 420000 && novo().img.matches('^data:image/(webp|jpeg);base64,.*')))
         && (!('sens' in novo()) || novo().sens in ['sexual', 'violencia', 'droga', 'bebida'])
         && (!('bot' in novo()) || novo().bot == true)
         && novo().t == request.time && novo().mod == request.time;
+    }
+    // áudio e vídeo: a mensagem leva só a ficha; o arquivo vai em pedaços, em partes/
+    function anexoBom(a) {
+      return a is map && a.keys().hasOnly(['t', 'm', 's', 'n', 'd', 'o']) && a.t in ['audio', 'video']
+        && a.m is string && a.m.matches('^(audio|video)/[a-z0-9.+-]{1,30}$')
+        && a.n is int && a.n >= 1 && a.n <= 12 && a.s is int && a.s > 0 && a.s <= 11400000
+        && a.d is number && a.d >= 0 && a.d <= 400 && a.o is string && a.o.size() <= 64;
+    }
+    function parteBoa(i) {
+      return i.matches('^([0-9]|1[01])$') && novo().keys().hasOnly(['b', 'uid']) && novo().uid == request.auth.uid
+        && novo().b is bytes && novo().b.size() <= 950000;
     }
     function apagou() {
       return novo().diff(antigo()).affectedKeys().hasOnly(['texto', 'img', 'apagada', 'mod'])
@@ -39,25 +51,37 @@ service cloud.firestore {
     match /canais/{c}/msgs/{m} {
       allow read: if dentro() && pode(c, 've');
       allow create: if dentro() && pode(c, 've') && pode(c, 'fala') && msgBoa()
-        && (!('img' in novo()) || pode(c, 'midia'))
+        && ((!('img' in novo()) && !('anexo' in novo())) || pode(c, 'midia'))
         && (!novo().texto.matches('(?s).*https?://.*') || pode(c, 'link'))
         && (!novo().texto.matches('(?s).*@everyone.*') || tem('everyone'));
       allow update: if dentro() && pode(c, 've') && (antigo().uid == request.auth.uid || tem('apagar')) && apagou();
     }
 
+    match /canais/{c}/msgs/{m}/partes/{i} {
+      allow read: if dentro() && pode(c, 've');
+      allow create: if dentro() && pode(c, 've') && pode(c, 'fala') && pode(c, 'midia') && parteBoa(i);
+      allow delete: if dentro() && (resource.data.uid == request.auth.uid || tem('apagar'));
+    }
+
     // mensagens da primeira versão: só leitura
     match /chat/{id} { allow read: if dentro(); }
 
-    // conversa privada: os dois leem, e o dono também (está escrito nos termos e em cada conversa)
+    // conversa privada: só os dois leem e escrevem
     match /privadas/{par} {
-      allow read: if dentro() && (request.auth.uid in resource.data.dois || dono());
+      allow read: if dentro() && request.auth.uid in resource.data.dois;
       allow create, update: if dentro() && request.auth.uid in par.split('_')
         && novo().keys().hasOnly(['dois', 't']) && novo().dois == par.split('_') && novo().t == request.time;
     }
     match /privadas/{par}/msgs/{m} {
-      allow read: if dentro() && (request.auth.uid in par.split('_') || dono());
+      allow read: if dentro() && request.auth.uid in par.split('_');
       allow create: if dentro() && request.auth.uid in par.split('_') && msgBoa();
       allow update: if dentro() && request.auth.uid in par.split('_') && antigo().uid == request.auth.uid && apagou();
+    }
+
+    match /privadas/{par}/msgs/{m}/partes/{i} {
+      allow read: if dentro() && request.auth.uid in par.split('_');
+      allow create: if dentro() && request.auth.uid in par.split('_') && parteBoa(i);
+      allow delete: if dentro() && request.auth.uid in par.split('_') && resource.data.uid == request.auth.uid;
     }
 
     // amizade: um pede, o outro aceita
