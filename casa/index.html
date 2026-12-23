@@ -111,6 +111,7 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
 #livForm{display:flex;gap:7px;align-items:center}#livForm input[type=text]{flex:1;min-width:80px}.btn{display:inline-block;cursor:pointer;border-radius:10px;background:var(--raise);padding:11px 15px;font-weight:600;font-size:16px;white-space:nowrap}a.btn{color:var(--text);text-decoration:none;text-align:center}#livMsg{min-height:1.2em;font-size:14px;text-align:center}
 @media(max-height:480px) and (min-width:600px){#home form{grid-template-columns:1fr 1fr;gap:9px 12px}#home h1,#home label,#home .field,#home #enter,#home #carga,#home form>p{grid-column:1/-1}#home h1{font-size:30px}#home form>p:not(#carga){display:none}.entra{position:sticky;bottom:0;box-shadow:0 0 0 8px #1b1613;background:#1b1613;grid-column:1/-1}}
 @media(max-height:480px){#mao{bottom:auto;top:10px}#sinHud{bottom:52px;padding:6px}#campo{bottom:60px}#livForm button,.btn{padding:7px 10px;font-size:13px}#leitor{gap:4px;padding:6px 10px}#livForm input[type=text]{padding:7px 10px}}
+#dentroApp{color:#ffb454;font-weight:600}#dentroApp[hidden]{display:none}#ligRes{margin:0;min-height:1.2em}.qd.fila .nm{max-width:calc(100% - 18px)}.qd.fila::before{content:'';width:34px;height:34px;border-radius:50%;border:3px solid #ffffff2e;border-top-color:var(--accent);animation:giraL 1s linear infinite}@keyframes giraL{to{transform:rotate(1turn)}}
 </style>
 </head>
 <body>
@@ -125,6 +126,7 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
   <div class="field">Seu personagem<div id="pessoas"></div></div>
   <div class="field gr">Gráfico<div class="row graf"><button type="button" data-graf="0">Normal</button><button type="button" data-graf="1">Leve</button><button type="button" data-graf="2">Super leve</button></div></div>
   <div class="entra"><button class="primary" id="enter" disabled>Entrar na casa</button><button id="soCall" disabled>Entrar só na call</button></div>
+  <p id="dentroApp" hidden>Você abriu por dentro de outro aplicativo, e o microfone pode não funcionar. Use o menu e escolha abrir no Chrome ou Safari.</p>
   <p id="carga" role="status">Montando a casa…</p>
   <p id="status" role="status">Todo mundo entra na mesma casa.</p>
 </form></main>
@@ -175,6 +177,7 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
     <div class="row"><button id="irQuarto">Mudar quarto</button><button id="irMetricas">Métricas</button><button id="irCam">Câmera da casa</button></div>
     <div class="row"><button id="goRoom">Ir pro meu quarto</button><button id="goTv">Ir pra TV</button><button id="goEst">Ir pro estúdio</button><button id="goOut">Ir pra piscina</button><button id="goQuadra">Ir pra quadra</button><button id="third">Ver meu boneco</button></div>
     <div class="field">Paisagem<div class="row"><button data-clima="por" class="on">Pôr do sol</button><button data-clima="dia">Dia</button><button data-clima="noite">Noite</button><button data-clima="chuva">Chuva</button></div></div>
+    <div class="field">Ligação com a galera<p id="ligRes" role="status"></p><button type="button" id="ligTesta">Testar minha ligação</button></div>
     <label class="check"><input type="checkbox" id="prox" checked>Voz por aproximação</label>
     <label>Volume das pessoas<input type="range" id="vozVol" min="0" max="200" value="100"></label>
     <div class="field">Supressão de ruído na minha voz<div class="row"><button type="button" data-filtro="nao">Desligada</button><button type="button" data-filtro="leve">Leve</button><button type="button" data-filtro="forte">Forte</button></div></div>
@@ -197,6 +200,6 @@ button{border-radius:12px;transition:background .15s,transform .12s,filter .15s}
 <script>
 setTimeout(() => { if (!window.__ok) { const s = document.getElementById('status'); s.className = 'err'; s.textContent = 'A casa não carregou. Confira a internet e recarregue a página.'; } }, 60000);
 </script>
-<script type="module" src="app.js?v=e9274da5"></script>
+<script type="module" src="app.js?v=029802c1"></script>
 </body>
 </html>
