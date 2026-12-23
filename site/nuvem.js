@@ -21,7 +21,8 @@ export async function livre(usuario){ const d=await getDoc(D('nomes',usuario)); 
 export async function salvaPerfil(p,antes){ const b=writeBatch(db); b.set(D('usuarios',eu()),{nome:p.nome,usuario:p.usuario,foto:p.foto||'',p:p.p,mudou:agora()}); if(antes!==p.usuario){ if(antes) b.delete(D('nomes',antes)); b.set(D('nomes',p.usuario),{uid:eu()}); } await b.commit(); }
 export const ouvePessoas=f=>ouve(collection(db,'usuarios'),s=>f(s.docChanges().map(c=>{ const x=c.doc.data(); return {uid:c.doc.id,sai:c.type==='removed',nome:x.nome,usuario:x.usuario,foto:x.foto,p:x.p}; })));
 /* ---- servidor: cargos, canais e o que vale pra cada pessoa ---- */
-export const ouveServidor=(f,ruim)=>ouve(D('servidor','geral'),s=>{ if(!s.metadata.hasPendingWrites) f(s.exists()?s.data():null); },ruim);
+/* o banco não avisa de novo quando confirma uma mudança feita aqui: tem que valer já no primeiro aviso */
+export const ouveServidor=(f,ruim)=>ouve(D('servidor','geral'),s=>f(s.exists()?s.data():null),ruim);
 export const salvaServidor=o=>setDoc(D('servidor','geral'),o);
 export const ouveFichas=(f,ruim)=>ouve(collection(db,'fichas'),s=>f(s.docChanges().map(c=>({uid:c.doc.id,sai:c.type==='removed',...c.doc.data()}))),ruim);
 export const ouveMinha=f=>ouve(D('fichas',eu()),s=>f(s.exists()?s.data():null));
