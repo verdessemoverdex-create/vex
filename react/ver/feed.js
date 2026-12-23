@@ -59,6 +59,9 @@ function desenha(){ const H=palco.clientHeight||1; for(const c of cartas.values(
 const roda=t=>{ const dt=Math.min(.032,(t-ultimo)/1000||.016); ultimo=t; if(!dedo){ for(let k=0;k<4;k++){ V+=((S.pos-P)*120-V*19)*dt/4; P+=V*dt/4; } if(Math.abs(S.pos-P)<.0012&&Math.abs(V)<.01){ P=S.pos; V=0; quadroId=0; arruma(); desenha(); return; } } arruma(); desenha(); quadroId=requestAnimationFrame(roda); };
 const anima=()=>{ if(calmo&&!dedo){ P=S.pos; V=0; arruma(); return desenha(); } if(!quadroId){ ultimo=performance.now(); quadroId=requestAnimationFrame(roda); } };
 const atual=()=>cartas.get(chave(S.pos));
+/* clicou nos controles do player (engrenagem, por exemplo): a camada de rolar sai da frente até o mouse deixar o vídeo */
+const libera=v=>{ const p=atual()?.el.querySelector('.pega'); if(p) p.style.display=v?'none':''; S.livre=v; };
+addEventListener('blur',()=>setTimeout(()=>{ if(document.activeElement===quadroF()) libera(true); })); addEventListener('pointermove',e=>{ if(S.livre&&!e.target.closest?.('iframe')){ libera(false); document.activeElement?.blur?.(); window.focus(); } },{passive:true});
 /* YouTube e TikTok escolhem a qualidade pelo tamanho do quadro: o player é montado em 1080x1920 (ou 1920x1080) e só depois encolhe pra caber */
 function encaixa(){ const c=atual(), n=c?.el.offsetWidth; if(n) $('app').style.setProperty('--meia',(c.el.classList.contains('fim')?180:n/2)+'px'); const f=c?.el.querySelector('iframe:not(.ig)'); if(!f) return; const d=devicePixelRatio||1, L=c.el.classList.contains('largo'), W=(L?1920:1080)/d, H=(L?1080:1920)/d, k=n/W; f.style.cssText=k>=1||!k?'':`inset:0 auto auto 0;width:${W}px;height:${H}px;transform:scale(${k});transform-origin:0 0`; }
 const oQ=new ResizeObserver(()=>{ encaixa(); desenha(); }); oQ.observe(palco);
