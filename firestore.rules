@@ -1,0 +1,57 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function logado() { return request.auth != null; }
+    function txt(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function novo() { return request.resource.data; }
+
+    // perfil: todos com conta veem, só o dono muda
+    match /usuarios/{uid} {
+      allow read: if logado();
+      allow create, update: if logado() && request.auth.uid == uid
+        && novo().keys().hasOnly(['nome', 'usuario', 'foto', 'p', 'mudou'])
+        && txt(novo().nome, 20)
+        && novo().usuario is string && novo().usuario.matches('^[a-z0-9_.]{3,20}$')
+        && novo().foto is string && novo().foto.size() <= 90000
+        && (novo().foto == '' || novo().foto.matches('^data:image/(webp|jpeg);base64,.*'))
+        && novo().p is int && novo().p >= 1 && novo().p <= 12
+        && novo().mudou == request.time
+        && getAfter(/databases/$(db)/documents/nomes/$(novo().usuario)).data.uid == uid;
+      allow delete: if logado() && request.auth.uid == uid;
+    }
+
+    // nome de usuário: cada um é de uma pessoa só
+    match /nomes/{n} {
+      allow get: if logado();
+      allow create: if logado() && n.matches('^[a-z0-9_.]{3,20}$')
+        && novo().keys().hasOnly(['uid']) && novo().uid == request.auth.uid
+        && getAfter(/databases/$(db)/documents/usuarios/$(request.auth.uid)).data.usuario == n;
+      allow delete: if logado() && resource.data.uid == request.auth.uid;
+    }
+
+    // chat: ninguém escreve com o nome de outra pessoa
+    match /chat/{id} {
+      allow read: if logado();
+      allow create: if logado()
+        && novo().keys().hasOnly(['uid', 'nome', 'usuario', 'texto', 't'])
+        && novo().uid == request.auth.uid
+        && txt(novo().texto, 400)
+        && novo().t == request.time
+        && novo().nome == get(/databases/$(db)/documents/usuarios/$(request.auth.uid)).data.nome
+        && novo().usuario == get(/databases/$(db)/documents/usuarios/$(request.auth.uid)).data.usuario;
+      allow delete: if logado() && resource.data.uid == request.auth.uid;
+    }
+
+    // casa: quartos, fotos, paisagem, placar e métricas
+    match /casa/{k} {
+      allow read: if logado();
+      allow create, update: if logado()
+        && k.matches('^(q([1-9]|1[0-2])[.](nome|parede|paredes|colcha|luz|foto)|clima|placar|rec|m[.][a-z0-9]{10}[.][0-9]{4}-[0-9]{2}-[0-9]{2})$')
+        && novo().keys().hasOnly(['v', 'ts', 'de'])
+        && novo().v is string && novo().v.size() <= 220000
+        && novo().ts is number && novo().ts < request.time.toMillis() + 172800000
+        && novo().de is string && novo().de.size() <= 20;
+    }
+  }
+}

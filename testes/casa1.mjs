@@ -1,0 +1,5 @@
+import {boot,page,enter,errs} from './lib.mjs';const b=await boot();const w=ms=>new Promise(r=>setTimeout(r,ms));
+const B=await page(b,'B',{ctx:{viewport:{width:844,height:390},hasTouch:true,isMobile:true}});await B.goto('http://localhost:9000/#outra-casa',{timeout:90000});await B.reload({timeout:90000});await B.waitForFunction(()=>window.__ok,null,{timeout:120000});await w(3000);await B.screenshot({path:'n2.png',timeout:90000});await B.fill('#name','Lorena');await B.tap('#enter');await w(4000);
+const A=await page(b,'A',{slow:true,ctx:{viewport:{width:320,height:180}}});await A.goto('http://localhost:9000/',{timeout:90000});await A.waitForFunction(()=>window.__ok,null,{timeout:120000,polling:400});await enter(A,'Verdex');
+await A.waitForFunction(()=>__sdb.people.size===1,null,{timeout:90000,polling:400});console.log('se encontraram |',await A.evaluate(()=>location.href),'|',await B.evaluate(()=>location.href),'|',await A.evaluate(()=>[...__sdb.people.keys()][0]));
+console.log([...new Set(errs)].filter(e=>!/stall|no image data|parallel/.test(e)).slice(0,8));process.exit()

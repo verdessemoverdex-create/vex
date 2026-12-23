@@ -1,0 +1,1 @@
+import {boot,page,errs} from './lib.mjs';const b=await boot();const A=await page(b,'A',{ctx:{viewport:{width:1100,height:620}}});await A.waitForFunction(()=>window.__ok,null,{timeout:120000});await A.waitForTimeout(25000);await A.screenshot({path:'n1.png',timeout:90000});console.log(errs.filter(e=>!/stall|parallel/.test(e)));process.exit()

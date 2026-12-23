@@ -1,0 +1,5 @@
+import {boot,page,errs} from './lib.mjs';const b=await boot();const w=ms=>new Promise(r=>setTimeout(r,ms));
+const c=await b.newContext({viewport:{width:520,height:300},permissions:['microphone','camera']});await c.addInitScript(()=>{localStorage.setItem('sdb-leve','1');localStorage.setItem('sdb-pessoa','{"p":3}')});
+let solta;const seg=new Promise(r=>solta=r);await c.route(/pessoas\/p3\.glb/,async r=>{await seg;await r.continue()});
+const p=await page(b,'a',{context:c});await p.waitForFunction(()=>window.__ok,null,{timeout:90000});await w(3000);await p.screenshot({path:'t1.png'});await p.evaluate(()=>{ctSem.click();document.getElementById('name').value='Ana';enter.click()});await p.waitForFunction(()=>!game.hidden,null,{timeout:60000});await w(1500);await p.evaluate(()=>third.click());await w(2500);await p.screenshot({path:'t2.png'});solta();await w(7000);await p.screenshot({path:'t3.png'});
+console.log([...new Set(errs)].filter(e=>!/stall|parallel|no image|ERR_TUNNEL|Failed to load/.test(e)).slice(0,10));process.exit()

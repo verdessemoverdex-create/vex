@@ -1,0 +1,3 @@
+import {boot,page,enter,errs} from './libv.mjs';const b=await boot();const w=ms=>new Promise(r=>setTimeout(r,ms));const A=await page(b,'A',{ctx:{viewport:{width:320,height:180}}});await enter(A,'Verdex');
+const t=async vivo=>A.evaluate(async vivo=>{__sdb.setTv({mode:'yt',vid:vivo?'aaaaaaaaaaa':'bbbbbbbbbbb',playing:true,time:0});await new Promise(r=>setTimeout(r,2500));ytm.getVideoData=()=>({video_id:vivo?'aaaaaaaaaaa':'bbbbbbbbbbb',isLive:vivo});let n=0;const o=ytm.seekTo;ytm.seekTo=function(x){n++;o.call(this,x)};ytm.t=vivo?9000:200;ytm.at=performance.now();await new Promise(r=>setTimeout(r,16000));return n},vivo);
+console.log('live: pulos',await t(true));console.log('vídeo normal: pulos',await t(false));console.log(errs.filter(e=>!/stall/.test(e)));process.exit()

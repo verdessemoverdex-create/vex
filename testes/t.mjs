@@ -1,0 +1,36 @@
+import {chromium} from 'playwright'; import http from 'http'; import fs from 'fs'; import {PeerServer} from 'peer';
+const lib=fs.readFileSync('node_modules/peerjs/dist/peerjs.min.js');
+const ps=PeerServer({port:9001,host:'127.0.0.1',path:'/',concurrent_limit:100});
+http.createServer((q,r)=>{r.setHeader('content-type','text/html; charset=utf-8');r.end(fs.readFileSync('/home/claude/index.html','utf8').replace('const PEER_OPTIONS = {};','const PEER_OPTIONS = {host:"localhost",port:9001,path:"/",secure:false};'))}).listen(9000,'127.0.0.1');
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--auto-select-desktop-capture-source=Entire screen','--disable-features=WebRtcHideLocalIpsWithMdns','--autoplay-policy=no-user-gesture-required']});
+const pages=[];const errs=[];
+async function join(i,vp){const c=await b.newContext({viewport:vp||{width:1280,height:720},permissions:['microphone','camera']});const p=await c.newPage();
+ p.on('pageerror',e=>errs.push(i+': '+e.message));p.on('console',m=>{if(m.type()=='warning'||m.type()=='error')errs.push(i+' c: '+m.text().slice(0,160))});
+ await p.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({body:lib,contentType:'text/javascript'}));
+ await p.goto('http://localhost:9000/#Sala Teste');if(i==0)await p.screenshot({path:'home.png'});
+ await p.fill('#name','Pessoa '+i);await p.click('#enter');pages.push(p);return p}
+const counts=async()=>Promise.all(pages.map(p=>p.textContent('#count')));
+const until=async(f,ms=45000)=>{const t=Date.now();while(Date.now()-t<ms){if(await f())return ((Date.now()-t)/1000).toFixed(1)+'s';await new Promise(r=>setTimeout(r,500))}return 'FALHOU'};
+const stats=p=>p.evaluate(()=>[...people.values()].map(x=>[x.name,x.call?.peerConnection?.connectionState,x.tile?.video.videoWidth,x.state.video,x.tile?.video.srcObject?.getAudioTracks().length]));
+await Promise.all([0,1,2,3].map(i=>join(i)));
+console.log('4 juntos',await until(async()=>(await counts()).every(c=>c=='4 de 12')),await counts());
+await new Promise(r=>setTimeout(r,3000));
+await pages[1].click('#cam');
+console.log('camera',await until(async()=>(await stats(pages[0])).some(s=>s[2]==640)),await stats(pages[0]));
+await pages[2].click('#scr');await new Promise(r=>setTimeout(r,4000));
+console.log('tela',await stats(pages[0]),await pages[2].textContent('#toast'));
+await pages[3].fill('#msg','oi galera <b>x</b>');await pages[3].press('#msg','Enter');
+await pages[3].click('#mic');await new Promise(r=>setTimeout(r,1000));
+console.log('chat',await pages[0].innerText('#log'));await pages[0].screenshot({path:'room4.png'});
+for(let i=4;i<12;i++)await join(i,i==11?{width:390,height:780}:undefined);
+console.log('12',await until(async()=>{const c=await counts();return c.length==12&&c.every(x=>x=='12 de 12')},90000),(await counts()).join('|'));
+await new Promise(r=>setTimeout(r,5000));
+const all=await Promise.all(pages.map(stats));console.log('conectados por pessoa',all.map(a=>a.filter(s=>s[1]=='connected').length).join());
+console.log('audio decodificado p11',await pages[11].evaluate(async()=>{const o=[];for(const x of people.values()){(await x.call.peerConnection.getStats()).forEach(s=>s.type=='inbound-rtp'&&s.kind=='audio'&&o.push([x.name,s.packetsReceived,+(s.totalAudioEnergy||0).toFixed(3)].join()))}return o}));
+console.log('late ve camera',(await stats(pages[11])).filter(s=>s[3]!='none'));
+await pages[0].screenshot({path:'room12.png'});await pages[11].screenshot({path:'mobile.png'});
+const x=await join(12);console.log('13a',await until(async()=>/cheia/.test(await x.textContent('#status')),60000));pages.pop();
+await pages[5].click('#leave');const g=pages.splice(5,1);console.log('sair',await until(async()=>(await counts()).every(c=>c=='11 de 12')));
+await pages[6].context().close();pages.splice(6,1);console.log('queda',await until(async()=>(await counts()).every(c=>c=='10 de 12'),60000));
+await pages[1].click('#cam');await new Promise(r=>setTimeout(r,1500));console.log('cam off',(await stats(pages[0])).filter(s=>s[3]!='none'));
+console.log('erros',[...new Set(errs)].slice(0,25));process.exit()

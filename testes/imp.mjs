@@ -1,0 +1,2 @@
+import {boot,page,enter,errs} from './lib.mjs';const b=await boot();const A=await page(b,'A',{ctx:{viewport:{width:960,height:540}}});await A.waitForFunction(()=>window.__ok,null,{timeout:120000});await enter(A,'Verdex');
+await A.evaluate(()=>{__sdb.go(3,.05,24,.75);__sdb.me.pitch=.22;__sdb.camera.fov=22;__sdb.camera.updateProjectionMatrix();document.querySelector('[data-clima=dia]').click()});await A.waitForTimeout(9000);await A.evaluate(()=>toast.hidden=true);await A.screenshot({path:'i1.png'});process.exit()

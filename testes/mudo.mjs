@@ -1,0 +1,16 @@
+import {boot,page,enter,errs} from './lib.mjs';const b=await boot();const w=ms=>new Promise(r=>setTimeout(r,ms));
+const cx=async(v,x={})=>{const c=await b.newContext({viewport:v,permissions:['microphone','camera'],...x});await c.addInitScript(()=>localStorage.setItem('sdb-leve','2'));return c};
+const A=await page(b,'A',{context:await cx({width:1280,height:720})}),B=await page(b,'B',{context:await cx({width:480,height:270})}),M=await page(b,'M',{context:await cx({width:390,height:844},{hasTouch:true,isMobile:true,deviceScaleFactor:1})});
+for(const [p,n] of [[A,'Verdex'],[B,'Benê'],[M,'Lorena']]){await p.waitForFunction(()=>window.__ok,null,{timeout:120000});await enter(p,n)}
+await A.waitForFunction(()=>[...__sdb.people.values()].filter(p=>p.av&&p.stream).length===2,null,{timeout:90000,polling:300});await w(4000);
+const g=()=>A.evaluate(()=>JSON.stringify([...__sdb.people.values()].map(p=>[p.name,+p.gain.gain.value.toFixed(2),'auto '+(p.fG||0).toFixed(1),p.state.sd?'surdo':'',p.state.mic?'mic':'mudo'])));
+console.log('início',await g(),'saída',await A.evaluate(()=>__sdb.saidaGeral().gain.value.toFixed(2)));
+await B.evaluate(()=>{const c=__sdb.voz.cadeia;c.N.at(-1).disconnect();const q=__sdb.ctx.createGain();q.gain.value=.06;c.N.at(-1).connect(q);window.__q=q});
+await A.evaluate(()=>{moreBtn.click()});await w(900);await A.evaluate(()=>{const r=[...volLista.children].find(l=>l.innerText.includes('Lorena'));const i=r.querySelector('input');i.value=200;i.dispatchEvent(new Event('input'));volGente.scrollIntoView({block:'center'});toast.hidden=true});await w(700);console.log('Lorena 200%',await g());await A.screenshot({path:'n1.png'});
+await A.evaluate(()=>[...volLista.children].find(l=>l.innerText.includes('Benê')).querySelector('button').click());await w(700);console.log('Benê silenciado',await g());
+await A.evaluate(()=>{moreBtn.click();__sdb.abreCall()});await w(1200);await A.evaluate(()=>toast.hidden=true);await A.screenshot({path:'n2.png'});
+await A.keyboard.press('n');await w(900);console.log('surdo: saída',await A.evaluate(()=>[__sdb.saidaGeral().gain.value.toFixed(3),mic.className,ouve.className,toast.textContent].join(' | ')),'B vê',await B.evaluate(()=>JSON.stringify([...__sdb.people.values()].map(p=>[p.name,p.state]))));await A.evaluate(()=>toast.hidden=true);await A.screenshot({path:'n3.png'});
+await M.evaluate(()=>{callBtn.click()});await w(1500);await M.evaluate(()=>{toast.hidden=true;document.getElementById('deitar')&&!deitar.hidden&&emPeBtn.click()});await w(700);await M.screenshot({path:'n4.png',timeout:60000});await M.setViewportSize({width:844,height:390});await w(1200);await M.evaluate(()=>toast.hidden=true);await M.screenshot({path:'n5.png',timeout:60000});
+await A.evaluate(()=>mic.click());await w(700);console.log('apertou o microfone: volta',await A.evaluate(()=>[__sdb.saidaGeral().gain.value.toFixed(2),mic.className,ouve.className].join(' | ')));
+await A.reload();await A.waitForFunction(()=>window.__ok,null,{timeout:120000});await enter(A,'Verdex');await A.waitForFunction(()=>[...__sdb.people.values()].filter(p=>p.av&&p.stream).length===2,null,{timeout:90000,polling:300});await w(5000);console.log('depois de recarregar',await g());
+console.log([...new Set(errs)].filter(e=>!/stall|parallel|no image/.test(e)).slice(0,8));process.exit()

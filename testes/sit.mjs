@@ -1,0 +1,2 @@
+import {boot,page,enter,errs} from './lib.mjs';const b=await boot();const A=await page(b,'A',{ctx:{viewport:{width:200,height:112}}});await A.waitForFunction(()=>window.__ok,null,{timeout:120000});await enter(A,'Benê');await A.waitForTimeout(3000);
+console.log(await A.evaluate(async()=>{const S=__sdb,s=S.seats[1];S.go(s.x,s.y,s.z,s.yaw);S.usa({t:'senta',s});const w=m=>new Promise(r=>setTimeout(r,m)),o=[];for(let i=0;i<14;i++){await w(1500);const av=S.av?S.av():null;o.push([S.me.sit,S.me.y,S.camera.position.y.toFixed(2)].join(' '))}return o.join('\n')}));process.exit()

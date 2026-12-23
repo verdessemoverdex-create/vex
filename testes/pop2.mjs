@@ -1,0 +1,2 @@
+import {boot,page,enter,errs} from './lib.mjs';const b=await boot();const A=await page(b,'A',{ctx:{viewport:{width:960,height:540}}});await A.waitForFunction(()=>window.__ok,null,{timeout:120000});await enter(A,'Verdex');await A.waitForTimeout(5000);
+await A.evaluate(()=>{toast.hidden=true;[...document.querySelectorAll('#bar button')].at(-2).click()});await A.waitForTimeout(1200);await A.evaluate(()=>{const e=vozVol.closest('.pop');e.scrollTop=vozVol.closest('label').offsetTop-90});await A.waitForTimeout(400);await A.screenshot({path:'e3.png'});process.exit()

@@ -1,0 +1,3 @@
+import {boot,page,enter,errs} from './lib.mjs';const b=await boot();const A=await page(b,'A',{ctx:{viewport:{width:800,height:450}}});await enter(A,'Ana');
+console.log(await A.evaluate(()=>{const S=__sdb,s=S.seats.find(s=>s.y===0&&s.x<-8&&s.z>3);S.go(s.x,.05,s.z-.95,0);S.me.pitch=-.1;document.getElementById('hint').click();document.getElementById('third').click();S.me.yaw=Math.PI-.6;toast.hidden=true;return [S.me.sit,s]}));await A.waitForTimeout(5000);await A.screenshot({path:'w.png'});
+await A.evaluate(()=>hint.click());console.log(await A.evaluate(()=>[__sdb.me.sit,__sdb.hits(__sdb.me.x,__sdb.me.z,.05)]));process.exit()

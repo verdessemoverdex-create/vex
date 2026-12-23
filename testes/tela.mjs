@@ -1,0 +1,18 @@
+import {boot,page,enter,errs} from './lib.mjs';const b=await boot();const w=ms=>new Promise(r=>setTimeout(r,ms));
+const A=await page(b,'A',{ctx:{viewport:{width:320,height:180}}});
+// tela falsa em 2K, com texto fino e movimento
+await A.evaluate(()=>{navigator.mediaDevices.getDisplayMedia=async o=>{window.__pedido=JSON.stringify(o.video);const c=document.createElement('canvas');c.width=2560;c.height=1440;const g=c.getContext('2d');let n=0;const d=()=>{g.fillStyle='#fff';g.fillRect(0,0,2560,1440);g.fillStyle='#111';g.font='22px sans-serif';for(let y=0;y<44;y++)g.fillText('Linha '+y+' texto pequeno pra conferir a nitidez da tela compartilhada em 2K '.repeat(2),30,60+y*31);g.fillStyle='#e33';g.fillRect((n++*20)%2500,10,40,20)};d();setInterval(d,150);const s=c.captureStream(10);const v=s.getVideoTracks()[0];const ac=new AudioContext(),o1=ac.createOscillator(),dd=ac.createMediaStreamDestination();o1.connect(dd);o1.start();s.addTrack(dd.stream.getAudioTracks()[0]);const gs=v.getSettings.bind(v);v.getSettings=()=>({...gs(),width:2560,height:1440});return s}});
+await A.waitForFunction(()=>window.__ok,null,{timeout:120000});await enter(A,'Verdex');
+const B=await page(b,'B',{ctx:{viewport:{width:1280,height:720}}});await B.waitForFunction(()=>window.__ok,null,{timeout:120000});await enter(B,'Benê');await A.waitForFunction(()=>__sdb.people.size===1,null,{timeout:60000});await w(3000);
+await A.evaluate(()=>shareScreen.click());
+const st=async t=>{const a=await A.evaluate(async()=>{const p=[...__sdb.people.values()][0],c=p.out?.tela;if(!c)return 'sem chamada';const s=c.peerConnection.getSenders().find(x=>x.track?.kind==='video'),r=[...(await s.getStats()).values()],o=r.find(x=>x.type==='outbound-rtp'),k=r.find(x=>x.type==='codec');const e=s.getParameters().encodings[0];return JSON.stringify({quer:p.quer,max:e.maxBitrate,esc:e.scaleResolutionDownBy,fps:e.maxFramerate,env:o?.frameWidth+'x'+o?.frameHeight,f:o?.framesPerSecond,alvo:o?.targetBitrate,cod:k?.mimeType,lim:o?.qualityLimitationReason})});const v=await B.evaluate(()=>tvVideo.videoWidth+'x'+tvVideo.videoHeight+' '+tvRes.textContent);console.log(t,a,'| chega',v)};
+await B.evaluate(()=>__sdb.go(-7,.05,0,1.57));await w(12000);await st('na sala');
+await B.evaluate(()=>bigTv.click());await w(14000);await st('tela cheia');await B.screenshot({path:'tk.png'});
+await B.evaluate(()=>closeTv.click());await B.evaluate(()=>__sdb.go(-2.5,6.1,4,0));await w(9000);await st('no quarto');
+await B.evaluate(()=>__sdb.go(-7,.05,0,1.57));await w(9000);await st('voltou');
+await A.evaluate(()=>document.querySelector('[data-tela=jogo]').click());await w(4000);await st('modo jogo');
+console.log('voz',await A.evaluate(async()=>{const p=[...__sdb.people.values()][0];const r=[...(await p.call.peerConnection.getStats()).values()];const c=r.filter(x=>x.type==='codec').map(x=>x.sdpFmtpLine);return c.join(' || ')}));
+console.log('som da tela',await A.evaluate(async()=>{const p=[...__sdb.people.values()][0];const r=[...(await p.out.tela.peerConnection.getStats()).values()];return r.filter(x=>x.type==='codec').map(x=>x.mimeType+' '+x.sdpFmtpLine).join(' || ')}));
+await A.evaluate(()=>shareScreen.click());await w(1500);
+await B.evaluate(()=>{__sdb.setTv({mode:'yt',vid:'dQw4w9WgXcQ',playing:true,time:0})});await w(2500);await B.evaluate(()=>bigTv.click());await w(1500);console.log('yt cheio',await B.evaluate(()=>{const r=tv.getBoundingClientRect();return [tv.className,tv.offsetWidth,tv.offsetHeight,r.x,r.y,r.width,r.height].join()}));await B.screenshot({path:'tk2.png'});
+console.log([...new Set(errs)].filter(e=>!/stall|no image data|parallel/.test(e)).slice(0,10));process.exit()

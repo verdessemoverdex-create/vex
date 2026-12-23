@@ -1,0 +1,7 @@
+import {boot,page,enter,errs} from './lib.mjs';const b=await boot();const w=ms=>new Promise(r=>setTimeout(r,ms));
+const A=await page(b,'A',{ctx:{viewport:{width:480,height:270}}});await A.waitForFunction(()=>window.__ok,null,{timeout:120000});await enter(A,'Verdex');
+const B=await page(b,'B',{ctx:{viewport:{width:320,height:180}}});await B.waitForFunction(()=>window.__ok,null,{timeout:120000});await enter(B,'Lorena');await A.waitForFunction(()=>__sdb.people.size===1,null,{timeout:60000});
+await B.evaluate(()=>{__sdb.go(0,.05,3.2,3.14);__sdb.me.face=2});await A.evaluate(()=>{__sdb.go(0,.05,4.4,0)});await w(6000);let m={},nan=0,L=[];for(let i=0;i<30;i++){await w(250);const v=await A.evaluate(()=>{const p=[...__sdb.people.values()][0];return [p.av?.v,p.level,p.face,!!p.anB]});if(!v[0])continue;for(const k in v[0]){if(!Number.isFinite(v[0][k]))nan++;m[k]=Math.max(m[k]||0,v[0][k])}L=v.slice(1)}
+console.log('maximos',JSON.stringify(Object.fromEntries(Object.entries(m).map(([k,v])=>[k,+v.toFixed(2)]))),'nan',nan,L);
+await B.evaluate(()=>{__sdb.keys.Space=true});let y=0,ar=0;for(let i=0;i<14;i++){await w(250);const q=await A.evaluate(()=>{const p=[...__sdb.people.values()][0];return [p.av.g.position.y,p.ar]});y=Math.max(y,q[0]);ar|=q[1]}console.log('pulo visto no outro',y.toFixed(2),!!ar);
+console.log([...new Set(errs)].filter(e=>!/stall|no image data|parallel/.test(e)).slice(0,8));process.exit()

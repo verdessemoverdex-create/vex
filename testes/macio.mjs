@@ -1,0 +1,6 @@
+import fs from 'fs';const s=fs.readFileSync('/home/claude/build/app/A_camera.js','utf8');const i=s.indexOf('const ondeO='),j=s.indexOf('/* ---------- rosto e gestos novos');
+let T=0;const performance={now:()=>T};const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),volta=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const {guardaPos,onde}=new Function('performance','clamp','volta',s.slice(i,j)+';return {guardaPos,onde}')(performance,clamp,volta);
+const ev=[];for(let t=0;t<6000;t+=66)ev.push([t+40+Math.random()*45,t]);ev.sort((a,b)=>a[0]-b[0]);const ev2=[];for(let t=0;t<6000;t+=100)ev2.push([t+40+Math.random()*45,t]);ev2.sort((a,b)=>a[0]-b[0]);
+const X=t=>2.2*t/1000;const roda=(E,novo)=>{const p={to:{x:0,y:0,z:0,yaw:0,pitch:0}};let g=0,k=0,v=[];for(let f=0;f<350;f++){T=f*16.67;while(k<E.length&&E[k][0]<=T){p.to.x=X(E[k][1]);if(novo)guardaPos(p,E[k-0]?.[1]);k++}const alvo=novo?onde(p,T).x:p.to.x,q=1-Math.exp(-.01667*(novo?26:11)),a=g;g+=(alvo-g)*q;if(f>60)v.push((g-a)/.01667)}const m=v.reduce((a,b)=>a+b)/v.length;return 'velocidade media '+m.toFixed(2)+' m/s, tremor '+(Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)/m*100).toFixed(1)+'%'};
+console.log('antes ',roda(ev2,false));console.log('agora ',roda(ev,true));

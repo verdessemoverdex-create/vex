@@ -1,0 +1,1 @@
+import {boot,page,enter,errs} from './lib.mjs'; const b=await boot(); const p=await page(b,'A'); await p.waitForTimeout(25000); try{ await enter(p,'Ana'); console.log('entrou'); }catch(e){ console.log('falhou'); } console.log(errs.join('\n').slice(0,2500)); process.exit()

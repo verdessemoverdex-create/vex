@@ -1,0 +1,43 @@
+/* ================= PONTE POR AMIGO =================
+   Quando dois aparelhos não conseguem se ligar de jeito nenhum, quem já está ligado aos dois passa as mensagens, a voz, a câmera e a tela entre eles. */
+const fiosP=new Map(), paresP=new Map(), faltaP=new Map(), chavePar=(a,b)=>[a,b].sort().join('|');
+const diretos=()=>live().filter(p=>!p.conn.via), viaDe=p=>p.conn.via?people.get(p.conn.via):null;
+function fioP(via,id,meta){ const h={}, c={peer:id,via,label:'via',metadata:meta||{},open:false,morto:false,on(e,f){ (h[e]??=[]).push(f); },emit(e,...a){ for(const f of h[e]||[]) f(...a); },manda(k,x){ const p=people.get(via); if(p?.open) try{ p.conn.send({t:'via',de:peer.id,pra:id,k,...x}); }catch{} },send(d){ if(!c.morto) c.manda('d',{d}); },close(){ if(c.morto) return; c.morto=true; c.manda('fecha'); if(fiosP.get(id)===c) fiosP.delete(id); },acaba(){ if(c.morto) return; c.morto=true; if(fiosP.get(id)===c) fiosP.delete(id); c.emit('close'); }}; const v=fiosP.get(id); if(v){ v.morto=true; } fiosP.set(id,c); return c; }
+/* mensagem de ponte: ou é pra mim, ou eu passo adiante */
+function chegaVia(p,d){ if(p.conn.via||!validId(d.de)||!validId(d.pra)) return;
+  if(d.pra===peer.id){ if(d.de===peer.id) return; let c=fiosP.get(d.de);
+    if(d.k==='abre'){ if(slotOf(d.de)<mySlot||(people.get(d.de)?.open&&!people.get(d.de).conn.via&&people.get(d.de).conn.peerConnection?.connectionState==='connected'&&Date.now()-people.get(d.de).seen<9000&&Date.now()-people.get(d.de).born>15000)) return p.conn.send({t:'via',de:peer.id,pra:d.de,k:'fecha'}); if(people.has(d.de)) drop(d.de,true); c=fioP(p.id,d.de,{nome:String(d.m?.nome||'')}); incoming(c); if(!people.has(d.de)) return c.close(); c.manda('ok'); c.open=true; c.emit('open'); return; }
+    if(!c||c.via!==p.id) return; if(d.k==='ok'){ if(!c.open){ c.open=true; c.emit('open'); } } else if(d.k==='d') c.emit('data',d.d); else if(d.k==='fecha') c.acaba(); return; }
+  if(d.de!==p.id) return; const q=people.get(d.pra), k=chavePar(d.de,d.pra); if(!q?.open||q.conn.via||(d.k==='d'&&!paresP.has(k))){ if(d.k!=='fecha') p.conn.send({t:'via',de:d.pra,pra:d.de,k:'fecha'}); return; }
+  try{ q.conn.send(d); }catch{} if(d.k==='abre'||d.k==='fecha') fechaPar(k); if(d.k==='ok'){ paresP.set(k,{a:d.de,b:d.pra,L:{}}); cuidaPares(); } }
+function fechaPar(k,avisa){ const r=paresP.get(k); if(!r) return; paresP.delete(k); for(const x of Object.values(r.L)) try{ x.c.close(); }catch{} if(avisa) for(const [a,b] of [[r.a,r.b],[r.b,r.a]]) if(people.get(a)?.open) try{ people.get(a).conn.send({t:'via',de:b,pra:a,k:'fecha'}); }catch{} }
+/* do lado do amigo que faz a ponte: mantém a voz, a câmera e o som da tela de um chegando no outro */
+function cuidaPares(){ for(const [k,r] of paresP){ const A=people.get(r.a), B=people.get(r.b); if(!A?.open||!B?.open||A.conn.via||B.conn.via){ fechaPar(k,true); continue; }
+    for(const [s,q] of [[A,B],[B,A]]){ const quer={voz:s.stream}; if(s.state.cam&&s.camS) quer.cam=s.camS; for(const a in s.somTela||{}) if(q.wc&&(a==='tv'?tv.mode==='screen'&&tv.by===s.id:pcs[a]?.on&&pcs[a].by===s.id)) quer['so'+a]=s.somTela[a]; if(!q.wc&&tv.mode==='screen'&&tv.by===s.id&&s.tela) quer.tela=s.tela;
+      for(const t of ['voz','cam','tela','sotv',...PCS.map(i=>'so'+i)]){ const n=s.id+t, x=r.L[n], st=quer[t]; if(x&&(x.s!==st||['failed','closed'].includes(x.c.peerConnection?.connectionState))){ try{ x.c.close(); }catch{} delete r.L[n]; } if(st&&!r.L[n]&&st.getTracks().length){ const so=t.startsWith('so'), al=t.slice(2), md=t==='voz'||t==='cam'||t==='tela'?{kind:t,de:s.id}:{kind:al==='tv'?'tela':'pc',id:al==='tv'?undefined:+al,so:1,de:s.id}; const c=peer.call(q.id,st,{metadata:md,sdpTransform:combina(so?'tela':t)}); if(c){ r.L[n]={c,s:st}; if(t==='voz') prioriza(c); if(t==='cam') limita(c,450000); } } } } } }
+const repasso=id=>[...paresP.values()].some(r=>r.L[id+'tela']);
+/* a tela já vem comprimida: o amigo só passa os pedaços adiante, sem refazer o vídeo */
+function repassaTela(c){ const pra=c.metadata.pra, q=people.get(pra); if(!q?.open||q.conn.via||!paresP.has(chavePar(c.peer,pra))) return c.close(); const s=peer.connect(pra,{label:'tela',reliable:true,serialization:'raw',metadata:{alvo:c.metadata.alvo,de:c.peer}}); let cab=null, falta=0, passa=false, chave=true, cod=null, pedi=0;
+  const pede=()=>{ const n=performance.now(); if(n-pedi>700){ pedi=n; try{ c.send('chave'); }catch{} } };
+  c.on('data',d=>{ const dc=s.dataChannel, ok=dc?.readyState==='open'; if(typeof d==='string'){ cod=d; if(ok) dc.send(d); chave=true; return; } if(!falta){ if(d.byteLength<16) return; const v=new DataView(d), key=v.getUint8(0); falta=v.getUint32(4)+16; passa=ok&&!(chave&&!key)&&!(dc.bufferedAmount>700000&&!key)&&dc.bufferedAmount<2500000; if(passa) chave=false; else { chave=true; pede(); } } falta-=d.byteLength; if(falta<0) falta=0; if(passa) try{ dc.send(d); }catch{ passa=false; chave=true; } });
+  s.on('open',()=>{ if(cod) s.dataChannel.send(cod); chave=true; pede(); }); s.on('data',d=>{ try{ c.send(d); }catch{} }); const fim=()=>{ try{ c.close(); }catch{} try{ s.close(); }catch{} }; c.on('close',fim); s.on('close',fim); s.on('error',fim); c.on('error',fim); }
+/* procura quem os amigos enxergam e eu não. Depois de 7 segundos tentando direto, vai pela ponte */
+function procuraPonte(){ if(!inCall||peer.destroyed) return; const n=Date.now(), D=diretos().filter(p=>p.sabe&&n-p.seen<12000), V=new Set(); for(const p of D) for(const id of p.ids||[]) if(id!==peer.id&&validId(id)) V.add(id);
+  for(const id of faltaP.keys()) if(!V.has(id)||people.get(id)?.open) faltaP.delete(id);
+  for(const id of V){ const e=people.get(id); if(e?.open) continue; if(!faltaP.has(id)) faltaP.set(id,n); if(e?.conn.via||n-faltaP.get(id)<7000||slotOf(id)>=mySlot) continue; const B=D.filter(p=>p.ids.includes(id)).sort((a,b)=>(a.fraco-b.fraco)||slotOf(a.id)-slotOf(b.id)), v=B[(tentando.get(id)?.v||0)%B.length]; const T=tentando.get(id)||{n:0,t0:n}; T.v=(T.v||0)+1; tentando.set(id,T); faltaP.set(id,n+3000); if(e) drop(id,true); const c=fioP(v.id,id,{}); wire(id,c,true); c.manda('abre',{m:{nome:myName}}); } }
+setInterval(()=>{ try{ procuraPonte(); cuidaPares(); for(const c of [...fiosP.values()]) if(!people.get(c.via)?.open) c.acaba(); }catch(e){ console.warn('ponte',e); } },1500);
+
+/* ================= UMA PESSOA, UM BONECO =================
+   Abrir o link de novo no celular deixava a aba antiga viva na call: a mesma pessoa várias vezes, uma devolvendo o som da outra. Agora a entrada mais nova fica e as antigas saem. */
+let euAba=store.get('sdb-eu'); if(!/^[\w-]{8,40}$/.test(euAba||'')){ euAba=Math.random().toString(36).slice(2)+Date.now().toString(36); store.set('sdb-eu',euAba); }
+const entreiEm=Date.now(), expulso=new Map(), nomeLimpo=n=>String(n||'').trim().toLowerCase(); let canal=null; try{ canal=new BroadcastChannel('sdb-world'); }catch{}
+function saiDaqui(){ if(!inCall) return; inCall=false; try{ send({t:'bye'}); }catch{} fechaMic(); cam?.getTracks().forEach(t=>t.stop()); try{ stopShare(); }catch{} setTimeout(()=>{ try{ peer.destroy(); }catch{} ctx?.close().catch(()=>{}); },250); $('outraAba').hidden=false; }
+canal?.addEventListener('message',({data:d})=>{ if(d?.entreiEm>entreiEm) saiDaqui(); }); $('usaAqui').onclick=()=>location.reload(); addEventListener('pageshow',e=>{ if(e.persisted) location.reload(); });
+const avisaAbas=()=>canal?.postMessage({entreiEm});
+function tiraVelho(q,d){ expulso.set(q.id,{t:Date.now(),eu:q.eu}); tentando.delete(q.id); try{ if(q.open) q.conn.send({t:'fora',...d}); }catch{} setTimeout(()=>{ if(people.get(q.id)===q) drop(q.id,true); },150); if(q.av) q.av.g.visible=false; }
+/* mesma pessoa = mesmo aparelho, ou mesmo nome com a outra aba escondida ou sem sinal */
+function confereDuplo(p){ if(p.eu&&p.eu===euAba){ if(p.ds>entreiEm) return saiDaqui(); return tiraVelho(p,{eu:euAba,ds:entreiEm}); }
+  for(const q of [...people.values()]){ if(q===p||!q.name) continue; const mesmo=p.eu&&q.eu===p.eu, nome=nomeLimpo(q.name)===nomeLimpo(p.name); if(!mesmo&&!nome) continue; const velho=(q.ds||0)<=(p.ds||0)?q:p, novo=velho===q?p:q; if(mesmo||velho.hid||Date.now()-velho.seen>8000||(!velho.conn.via&&velho.conn.peerConnection?.connectionState!=='connected')) tiraVelho(velho,{eu:novo.eu,ds:novo.ds,nome:nomeLimpo(novo.name)}); if(velho===p) return; }
+  for(const [id,T] of tentando) if(id!==p.id&&nomeLimpo(T.nome)===nomeLimpo(p.name)) tentando.delete(id); }
+function mandouSair(d){ if(!(d.ds>entreiEm)) return; if(d.eu===euAba||(d.nome===nomeLimpo(myName)&&document.hidden)) saiDaqui(); }
+const barrado=(id,ms)=>{ const x=expulso.get(id); return !!x&&Date.now()-x.t<ms; };

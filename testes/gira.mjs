@@ -1,0 +1,8 @@
+import {boot,page,errs} from './lib.mjs';const b=await boot();const w=ms=>new Promise(r=>setTimeout(r,ms));
+for(const [nome,iphone] of [['android-sem-trava',0],['iphone',1]]){const c=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true,permissions:['microphone','camera']});await c.addInitScript(i=>{localStorage.setItem('sdb-leve','2');if(i)delete Element.prototype.requestFullscreen},iphone);const p=await page(b,nome,{context:c});await p.waitForFunction(()=>window.__ok,null,{timeout:60000});await p.evaluate(()=>{ctSem.click();document.getElementById('name').value='Cel';enter.click()});await p.waitForFunction(()=>!game.hidden,null,{timeout:60000});await w(1500);
+await p.screenshot({path:'g0.png'});await p.evaluate(()=>deitarBtn.click());await w(2500);await p.evaluate(()=>toast.hidden=true);console.log(nome,await p.evaluate(()=>[document.documentElement.className,innerWidth,innerHeight,document.querySelector('canvas').width,document.querySelector('canvas').height,deitar.hidden]));await p.screenshot({path:`g1${iphone}.png`});
+// arrastar pra olhar: com a tela girada, "direita" é pra baixo no vidro
+const y0=await p.evaluate(()=>__sdb.yaw?.()??null);
+await p.evaluate(()=>{chatBtn.click()});await w(500);await p.screenshot({path:`g2${iphone}.png`});await p.evaluate(()=>{chatBtn.click();__sdb.abreCall()});await w(1500);await p.screenshot({path:`g3${iphone}.png`});
+await p.evaluate(()=>{deitaBt.click()});await w(800);console.log('volta',await p.evaluate(()=>[document.documentElement.className,innerWidth,innerHeight]));await p.screenshot({path:`g4${iphone}.png`});await c.close()}
+console.log([...new Set(errs)].filter(e=>!/stall|parallel|no image|ERR_TUNNEL|Failed to load/.test(e)).slice(0,10));process.exit()
