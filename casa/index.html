@@ -6,7 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SDB World"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png">
-<link rel="preload" href="fonte/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=45c5bc80"><link rel="modulepreload" href="conta/nuvem.js?v=0c0facdc"><link rel="modulepreload" href="conta/firebase-app.js"><link rel="modulepreload" href="conta/firebase-auth.js"><link rel="modulepreload" href="conta/firebase-firestore.js">
+<link rel="preload" href="fonte/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=b44fd949"><link rel="modulepreload" href="conta/nuvem.js?v=60b5168f"><link rel="modulepreload" href="conta/firebase-app.js"><link rel="modulepreload" href="conta/firebase-auth.js"><link rel="modulepreload" href="conta/firebase-firestore.js">
 <title>SDB World</title>
 <meta name="description" content="O servidor da galera: bate-papo, call, tela e câmera.">
 <link rel="preconnect" href="https://0.peerjs.com" crossorigin>
@@ -535,8 +535,8 @@ button.lk{background:none;padding:0;border-radius:3px;color:var(--text);text-dec
 .ms .mf,.mh b{cursor:pointer}
 .mh em.bot{font:700 10px/15px Archivo,sans-serif;background:#1fd67a;color:#00240f;border-radius:4px;padding:0 5px;margin-left:6px}
 .ms.indo{opacity:.55}
-.ms .mx{position:absolute;right:10px;top:-8px;padding:5px 9px;font-size:12.5px;border-radius:7px;background:#2a1a1e;display:none}
-.ms:hover .mx,.ms:focus-within .mx{display:block}
+.ms .mxs{position:absolute;right:10px;top:-10px;display:none;gap:2px;padding:2px;border-radius:9px;background:#2a1a1e;z-index:2}.ms .mxs button{padding:5px 9px;font-size:12.5px;border-radius:7px;background:none}.ms .mxs button:hover{background:#ffffff1a}
+@media (hover:hover){.ms:hover .mxs{display:flex}}.ms:focus-within .mxs,.ms.ab .mxs{display:flex}
 .mais{align-self:center;font-size:13px;margin:6px 0}
 #log .mid{position:relative}
 #log .mid img,#log .mid video{max-height:320px}
@@ -592,7 +592,7 @@ button.chip.sel{opacity:1;box-shadow:inset 0 0 0 1.5px var(--c)}
 .cfgP{grid-column:1/-1;overflow:auto;padding:14px 18px;display:grid;align-content:start;gap:4px;max-width:720px}
 .cfgP img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 18%}
 .cfgP p{margin:4px 0}
-.ref{gap:14px!important}.ref ol{margin:0;padding-left:20px;line-height:1.7}.ref a{color:#ff5468}.refS{font-weight:600}.ref .dica{padding:0!important}
+.ref{gap:14px!important}.ref ol{margin:0;padding-left:20px;line-height:1.7}.ref a{color:#ff5468}.refS{font-weight:600}.colaL{display:flex;gap:8px}.colaL input{flex:1;min-width:0}.colaL button{flex:none}.ms .mt,.ms .mt *{user-select:text;-webkit-user-select:text}.ref .dica{padding:0!important}
 .cfgM .ms{margin-inline:0}
 @media(max-width:760px){#cfg{grid-template:auto auto 1fr/1fr}
 #cfgAbas{display:flex;overflow-x:auto;padding:8px}
@@ -728,6 +728,6 @@ button{transition:background-color .16s,color .16s,scale .16s var(--mola),opacit
   <button class="primary" id="pfSalva">Salvar</button><p id="pfMsg" role="status"></p></form></div>
 <div id="toast" class="ui" role="status" hidden=""></div>
 <script>setTimeout(()=>{ if(!window.__ok){ const e=document.getElementById('ctEsperaT'); e.textContent='O site não carregou direito. Confira a internet e atualize a página.'; document.getElementById('ctEspera').hidden=false; } },30000);</script>
-<script type="module" src="app.js?v=45c5bc80"></script>
+<script type="module" src="app.js?v=b44fd949"></script>
 </body>
 </html>

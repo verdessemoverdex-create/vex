@@ -1100,7 +1100,7 @@ const barrado=(id,ms)=>{ const x=expulso.get(id); return !!x&&Date.now()-x.t<ms;
 /* ================= CONTA E PERFIL =================
    Login por e-mail no Firebase, com o e-mail confirmado. Só entra quem tem conta. */
 let srv=null, srvP=null, ctUid=null, perfil=null;
-const abreNuvem=()=>srvP??=import(window.__nuvem||'./conta/nuvem.js?v=0c0facdc').then(m=>srv=m).catch(e=>{ srvP=null; console.warn('conta',e); throw e; });
+const abreNuvem=()=>srvP??=import(window.__nuvem||'./conta/nuvem.js?v=60b5168f').then(m=>srv=m).catch(e=>{ srvP=null; console.warn('conta',e); throw e; });
 const FOTOP=/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/, fotoOk=f=>typeof f==='string'&&f.length<60000&&FOTOP.test(f)?f:'', userOk=u=>/^[a-z0-9_.]{3,20}$/.test(u), fazUser=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,20);
 const ctMsg=(t,ruim)=>{ $('ctMsg').textContent=t||''; $('ctMsg').className=ruim?'err':''; };
 const ERROS={'auth/invalid-email':'Esse e-mail não parece certo.','auth/missing-password':'Digite a senha.','auth/weak-password':'A senha precisa ter pelo menos 6 letras ou números.','auth/password-does-not-meet-requirements':'A senha é fraca demais. Tente uma maior.','auth/email-already-in-use':'Já existe uma conta com esse e-mail. Use Entrar.','auth/invalid-credential':'E-mail ou senha errados.','auth/user-not-found':'E-mail ou senha errados.','auth/wrong-password':'E-mail ou senha errados.','auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.','auth/network-request-failed':'Sem internet. Tente de novo.'}, erroDe=e=>ERROS[e?.code]||(e?.code==='permission-denied'?'O servidor não aceitou. Tente de novo.':'Não consegui falar com o servidor. Tente de novo daqui a pouco.');
