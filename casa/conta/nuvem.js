@@ -1,7 +1,7 @@
 /* Contas, servidor, conversas e casa salvos no Firebase. A configuração abaixo é pública por natureza: quem protege os dados são as regras do banco (firestore.rules). */
 import {initializeApp} from './firebase-app.js';
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,sendEmailVerification,reload} from './firebase-auth.js';
-import {initializeFirestore,memoryLocalCache,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,collection,query,where,orderBy,limit,writeBatch,serverTimestamp,onSnapshot,Timestamp} from './firebase-firestore.js';
+import {initializeFirestore,memoryLocalCache,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,collection,query,where,orderBy,limit,writeBatch,serverTimestamp,onSnapshot,Timestamp,Bytes} from './firebase-firestore.js';
 const app=initializeApp({apiKey:'AIzaSyDxvKfhMRC9PQsb0haV1ZDZUQi76aCStvM',authDomain:'sdb-world.firebaseapp.com',projectId:'sdb-world',storageBucket:'sdb-world.firebasestorage.app',messagingSenderId:'265182660753',appId:'1:265182660753:web:d1ff089e34e7db26479730'});
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]}), db=initializeFirestore(app,{localCache:memoryLocalCache()}); auth.languageCode='pt-BR';
 const eu=()=>auth.currentUser?.uid, D=(...p)=>doc(db,...p), agora=serverTimestamp, ms=t=>t?.toMillis?.()||0;
@@ -39,16 +39,21 @@ export const barra=(c,uid)=>setDoc(D('barrados',c),{uid,por:eu(),quando:agora()}
 export async function libera(uid){ const r=await getDocs(query(collection(db,'barrados'),where('uid','==',uid))); for(const d of r.docs) await deleteDoc(d.ref); }
 /* ---- mensagens: canal do servidor ou conversa privada ---- */
 const caixa=c=>c.startsWith('dm:')?collection(db,'privadas',c.slice(3),'msgs'):collection(db,'canais',c,'msgs');
-const msg=d=>{ const x=d.data({serverTimestamps:'estimate'}); return {id:d.id,uid:x.uid,nome:x.nome,usuario:x.usuario,texto:x.texto||'',img:x.img||'',sens:x.sens||'',bot:!!x.bot,apagada:!!x.apagada,t:ms(x.t),mod:ms(x.mod),indo:d.metadata.hasPendingWrites}; };
+const msg=d=>{ const x=d.data({serverTimestamps:'estimate'}); return {id:d.id,uid:x.uid,nome:x.nome,usuario:x.usuario,texto:x.texto||'',img:x.img||'',sens:x.sens||'',anexo:x.anexo||null,bot:!!x.bot,apagada:!!x.apagada,t:ms(x.t),mod:ms(x.mod),indo:d.metadata.hasPendingWrites}; };
 export const ultimas=async(c,n)=>(await getDocs(query(caixa(c),orderBy('t','desc'),limit(n)))).docs.map(msg);
 export const velhas=async()=>(await getDocs(query(collection(db,'chat'),orderBy('t'),limit(300)))).docs.map(msg);
 export const antigas=async(c,t,n)=>(await getDocs(query(caixa(c),where('t','<',Timestamp.fromMillis(t)),orderBy('t','desc'),limit(n)))).docs.map(msg);
 export const escuta=(c,desde,f,ruim)=>onSnapshot(query(caixa(c),where('mod','>',Timestamp.fromMillis(desde)),orderBy('mod')),s=>f(s.docChanges().filter(x=>x.type!=='removed').map(x=>msg(x.doc))),e=>{ console.warn('canal',c,e.code); ruim?.(e); });
 export const marcaPrivada=par=>setDoc(D('privadas',par),{dois:par.split('_'),t:agora()});
 export const ouvePrivadas=f=>ouve(query(collection(db,'privadas'),where('dois','array-contains',eu())),s=>f(s.docs.map(d=>({par:d.id,t:ms(d.data({serverTimestamps:'estimate'}).t)}))));
-export const privadas=async()=>(await getDocs(query(collection(db,'privadas'),orderBy('t','desc'),limit(100)))).docs.map(d=>({par:d.id,t:ms(d.data().t)}));
-export const manda=(c,o,p)=>addDoc(caixa(c),{uid:eu(),nome:p.nome,usuario:p.usuario,texto:o.texto||'',...(o.img?{img:o.img}:{}),...(o.sens?{sens:o.sens}:{}),...(o.bot?{bot:true}:{}),t:agora(),mod:agora()});
+export const novoId=c=>doc(caixa(c)).id;
+export const manda=(c,o,p)=>setDoc(o.id?doc(caixa(c),o.id):doc(caixa(c)),{uid:eu(),nome:p.nome,usuario:p.usuario,texto:o.texto||'',...(o.img?{img:o.img}:{}),...(o.sens?{sens:o.sens}:{}),...(o.anexo?{anexo:o.anexo}:{}),...(o.bot?{bot:true}:{}),t:agora(),mod:agora()});
 export const apaga=(c,id)=>updateDoc(doc(caixa(c),id),{texto:'',img:'',apagada:true,mod:agora()});
+/* áudio e vídeo: pedaços de até 950 mil bytes embaixo da mensagem */
+const pedacos=(c,id)=>collection(doc(caixa(c),id),'partes');
+export const poeParte=(c,id,i,b)=>setDoc(doc(pedacos(c,id),String(i)),{b:Bytes.fromUint8Array(b),uid:eu()});
+export const partes=async(c,id)=>(await getDocs(pedacos(c,id))).docs.sort((a,b)=>a.id-b.id).map(d=>d.data().b.toUint8Array());
+export const tiraPartes=async(c,id,n)=>{ for(let i=0;i<n;i++) await deleteDoc(doc(pedacos(c,id),String(i))).catch(()=>{}); };
 /* ---- amizade ---- */
 export const ouveAmigos=f=>ouve(query(collection(db,'amizades'),where('dois','array-contains',eu())),s=>f(s.docs.map(d=>({id:d.id,...d.data()}))));
 const par=u=>[eu(),u].sort();
