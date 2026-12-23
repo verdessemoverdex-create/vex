@@ -132,7 +132,7 @@ $('carga').hidden=true; $('enter').disabled=false; requestAnimationFrame(frame);
 Object.assign(window,{__sdb:{naCall:()=>naCall,quadros2,abreCall,fechaCall,cam3,poseCam,fechaTripe:()=>{ const h=cam3.by; cam3.by="x"; const S=cam3.self; for(const l of cam3.pe.children) if(l.userData.a!==undefined){ const a=l.userData.a, q=S?.12:1; l.position.set(Math.sin(a)*.031*(S?.24:1),.045,Math.cos(a)*.031*(S?.24:1)); l.rotation.set(Math.cos(a)*-.62*q,0,Math.sin(a)*.62*q); } },visita:()=>visita,fila3:()=>fila3,saiCv,EMO,animate,makeAvatar,some,myAv:()=>myAv,desenha(){ placeTv(); mostraFios(); sombraSol(); cine.render(); },me,people,go,hits,floorAt,step,keys,rooms,seats,setTv,renderer,camera,portas,pcs,bola,placar,sinuca,leitor,usa,procura,chute,poeClima,partes,solids,uses,cao,futebol,THREE,scene,get tv(){return tv},get transm(){return transm},cine,voz:{get out(){return out},get ctx(){return ctx},get cadeia(){return cadeiaVoz},get bus(){return vozBus}},UP}});
 """
 js=c1+'\n'+c2+'\n'+c3+'\n'+tv+pes+andar+cham+bot+laco
-c4=open('4_tela.js').read()+open('5_transm.js').read()+open('6_voz.js').read()+open('7_casa.js').read()+open('9_rosto.js').read()+open('A_camera.js').read()+open('C_call.js').read()+open('D_liga.js').read()+open('G_ponte.js').read()+open('H_conta.js').read()+open('I_rapido.js').read()
+c4=open('4_tela.js').read()+open('5_transm.js').read()+open('6_voz.js').read()+open('7_casa.js').read()+open('9_rosto.js').read()+open('A_camera.js').read()+open('C_call.js').read()+open('D_liga.js').read()+open('G_ponte.js').read()+open('H_conta.js').read()+'\n/*__CANAIS__*/\n'+open('I_rapido.js').read()
 js=R(js,("video:{width:{max:1280},height:{max:720},frameRate:{ideal:24,max:30}}","video:{width:{ideal:1920,max:1920},height:{ideal:1080,max:1080},frameRate:{ideal:modoTela==='jogo'?60:30,max:60}}"),
  ("share=s; shareTo=to;","share=s; shareTo=to; share.getVideoTracks()[0].contentHint=modoTela==='jogo'?'motion':'detail'; await ligaTransm(s); if(share!==s) return;"),
  ("c=peer.call(p.id,s,{metadata:{kind}});","c=kind==='tela'?mandaTela(p,'tv'):peer.call(p.id,s,{metadata:{kind},sdpTransform:combina(kind)});"),
@@ -194,6 +194,7 @@ sp=iu.spec_from_file_location('leve','B_leve.py'); gl=iu.module_from_spec(sp); s
 sp=iu.spec_from_file_location('cheia','E_cheia.py'); gch=iu.module_from_spec(sp); sp.loader.exec_module(gch); js=gch.aplica(js,R)
 sp=iu.spec_from_file_location('ponte','G_ponte.py'); gpo=iu.module_from_spec(sp); sp.loader.exec_module(gpo); js=gpo.aplica(js,R)
 sp=iu.spec_from_file_location('conta','H_conta.py'); gct=iu.module_from_spec(sp); sp.loader.exec_module(gct); js=gct.aplica(js,R)
+sp=iu.spec_from_file_location('canais','J_canais.py'); gja=iu.module_from_spec(sp); sp.loader.exec_module(gja); js=gja.aplica(js,R)
 sp=iu.spec_from_file_location('rapido','I_rapido.py'); gra=iu.module_from_spec(sp); sp.loader.exec_module(gra); js=gra.aplica(js,R)
 i=js.index("/* ---------- reflexos: fotografa a sala"); js=js[:i]+open('B_leve.js').read().lstrip()+js[i:]
 import hashlib,glob,os
@@ -255,6 +256,7 @@ h=gcall.pagina(h,R)
 h=gli.pagina(h,R)
 h=gch.pagina(h,R)
 h=gpo.pagina(h,R)
+h=gja.pagina(h,R,gch.IC)
 h=gct.pagina(h,R,gch.IC)
 open('/home/claude/site/visita.html','w').write(open('visita.html').read())
 i=h.index('<script type="importmap">');j=h.index('</script>',i)
