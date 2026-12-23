@@ -192,5 +192,75 @@ service cloud.firestore {
         && novo().ts is number && novo().ts < request.time.toMillis() + 172800000
         && novo().de is string && novo().de.size() <= 20;
     }
+
+    // ---- Verdex React: qualquer um manda enquanto está aberto; só o dono vê ----
+    function reactAberto() { return get(/databases/$(db)/documents/reactcfg/geral).data.aberto == true; }
+    function equipe() { return dono() || (dentro() && exists(/databases/$(db)/documents/reactmod/$(request.auth.uid))); }
+    function semLink(v) { return !v.matches('(?s).*([hH][tT][tT][pP][sS]?:|[wW][wW][wW][.]).*'); }
+    function reactLink() {
+      return novo().keys().hasOnly(['nome', 'msg', 'foto', 'visto', 't', 'mini', 'tipo', 'url']) && novo().url is string
+        && ((novo().tipo == 'youtube' && novo().url.matches('^https://www[.]youtube[.]com/(watch[?]v=|shorts/)[A-Za-z0-9_-]{11}$'))
+          || (novo().tipo == 'tiktok' && novo().url.matches('^https://www[.]tiktok[.]com/@[A-Za-z0-9_.]{0,30}/(video|photo)/[0-9]{8,25}$'))
+          || (novo().tipo == 'instagram' && novo().url.matches('^https://www[.]instagram[.]com/(p|reel|tv)/[A-Za-z0-9_-]{5,40}/$')));
+    }
+    function reactMidia(id) {
+      return novo().keys().hasOnly(['nome', 'msg', 'foto', 'visto', 't', 'mini', 'tipo', 'mime', 'n', 'bytes'])
+        && ((novo().tipo == 'foto' && novo().mime == 'image/jpeg' && novo().n == 1)
+          || (novo().tipo == 'video' && novo().mime in ['video/mp4', 'video/webm', 'video/quicktime']))
+        && novo().n is int && novo().n >= 1 && novo().n <= 28
+        && novo().bytes is int && novo().bytes > (novo().n - 1) * 900000 && novo().bytes <= novo().n * 900000 && novo().bytes <= 25000000
+        && getAfter(/databases/$(db)/documents/reactcfg/uso).data.ultimo == id;
+    }
+    match /react/{id} {
+      allow read, delete: if equipe();
+      allow update: if dono();
+      allow create: if reactAberto() && id.matches('^[A-Za-z0-9]{20}$')
+        && txt(novo().nome, 24) && semLink(novo().nome)
+        && novo().msg is string && novo().msg.size() <= 140 && semLink(novo().msg)
+        && novo().foto is string && novo().foto.size() <= 30000 && (novo().foto == '' || novo().foto.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))
+        && novo().mini is string && novo().mini.size() <= 20000 && (novo().mini == '' || novo().mini.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))
+        && getAfter(/databases/$(db)/documents/reactquem/$(id)).data.t == request.time
+        && novo().visto == false && novo().t == request.time
+        && (reactLink() || reactMidia(id));
+      match /partes/{i} {
+        function mae() { return get(/databases/$(db)/documents/react/$(id)).data; }
+        allow read, delete: if equipe();
+        allow create: if i.matches('^([0-9]|1[0-9]|2[0-7])$') && novo().keys().hasOnly(['b'])
+          && novo().b is bytes && novo().b.size() <= 900000
+          && int(i) < mae().n && request.time < mae().t + duration.value(30, 'm');
+      }
+    }
+    // código do IP e do aparelho de quem mandou: só o dono vê, e banido não passa
+    match /reactquem/{id} {
+      allow read: if dono();
+      allow delete: if equipe();
+      allow create: if reactAberto() && novo().keys().hasOnly(['ip', 'ap', 't']) && novo().t == request.time
+        && novo().ip.matches('^i[0-9a-f]{40}$') && novo().ap.matches('^a[0-9a-f]{40}$')
+        && !exists(/databases/$(db)/documents/reactban/$(novo().ip)) && !exists(/databases/$(db)/documents/reactban/$(novo().ap))
+        && !exists(/databases/$(db)/documents/react/$(id));
+    }
+    match /reactban/{c} {
+      allow get: if true;
+      allow list, create, update, delete: if dono();
+    }
+    match /reactmod/{uid} {
+      allow get: if dono() || (logado() && request.auth.uid == uid);
+      allow list, create, update, delete: if dono();
+    }
+    match /reactcfg/geral {
+      allow get: if true;
+      allow create, update: if dono() && novo().keys().hasOnly(['aberto']) && novo().aberto is bool;
+    }
+    // espaço usado: no máximo 600 MB, pra não encher o banco do SDB World
+    match /reactcfg/uso {
+      function usado() { return resource == null ? 0 : resource.data.bytes; }
+      allow get: if true;
+      allow create, update: if dono()
+        || (resource != null && equipe() && novo().keys().hasOnly(['bytes', 'ultimo']) && novo().bytes is int && novo().bytes >= 0 && novo().bytes <= usado() && novo().ultimo == resource.data.ultimo)
+        || (reactAberto() && novo().keys().hasOnly(['bytes', 'ultimo']) && novo().ultimo is string
+          && novo().ultimo.matches('^[A-Za-z0-9]{20}$') && novo().bytes is int && novo().bytes <= 600000000
+          && !exists(/databases/$(db)/documents/react/$(novo().ultimo))
+          && novo().bytes == usado() + getAfter(/databases/$(db)/documents/react/$(novo().ultimo)).data.bytes);
+    }
   }
 }
