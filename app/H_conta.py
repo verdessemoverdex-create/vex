@@ -24,19 +24,11 @@ def aplica(js,R):
     js=R(js,("const touch = matchMedia(","/* tela girada pelo site (iPhone não deixa travar deitado): largura e altura trocam de lugar */\nconst estaGirado=()=>document.documentElement.classList.contains('girado'), vw=()=>estaGirado()?window['inner'+'Height']:window['inner'+'Width'], vh_=()=>estaGirado()?window['inner'+'Width']:window['inner'+'Height'], ex_=e=>estaGirado()?e.clientY:e.clientX, ey_=e=>estaGirado()?window['inner'+'Width']-e.clientX:e.clientY;\nconst touch = matchMedia("))
     i=js.index("view.addEventListener('pointerdown'"); k=js.index("$('stick').firstChild.style.transform",i); t=js[i:k].replace('e.clientX','ex_(e)').replace('e.clientY','ey_(e)'); js=js[:i]+t+js[k:]
     return js
-CONTA='''<form id="ctForm" hidden><h1>SDB World</h1><p>A casa da galera. Até 12 pessoas, sem limite de tempo.</p>
-  <div class="row"><button type="button" data-ct="entrar">Entrar</button><button type="button" data-ct="criar">Criar conta</button></div>
-  <div id="ctNovo" hidden><label>Nome de exibição<input type="text" id="ctNomeN" maxlength="20" autocomplete="nickname"></label><label>Nome de usuário<input type="text" id="ctUserN" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false"></label></div>
-  <label>E-mail<input type="email" id="ctMail" required autocomplete="username"></label>
-  <label>Senha<input type="password" id="ctSenha" required minlength="6" autocomplete="current-password"></label>
-  <button class="primary" id="ctVai">Entrar</button><p id="ctMsg" role="status"></p>
-  <div class="row"><button type="button" id="ctEsq">Esqueci a senha</button><button type="button" id="ctSem">Continuar sem conta</button></div></form>
-<div id="ctEspera" hidden><h1>SDB World</h1><p>Abrindo sua conta…</p><button type="button" id="ctEsperaSem">Continuar sem conta</button></div>
-'''
 PERFIL='''<div id="perfil" role="dialog" aria-label="Meu perfil" hidden><form id="pfForm"><div class="topo"><strong>Meu perfil</strong><button type="button" id="pfFecha">Fechar</button></div>
   <div class="pfLinha"><img id="pfFotoV" alt="Sua foto de perfil"><div class="field"><button type="button" id="pfEscolhe">Escolher foto</button><button type="button" id="pfTira" hidden>Remover foto</button></div><input type="file" id="pfArq" accept="image/*" hidden></div>
   <label>Nome de exibição<input type="text" id="pfNome" maxlength="20" autocomplete="nickname"></label>
   <label>Nome de usuário<input type="text" id="pfUser" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <div class="field">Seu personagem na casa<div id="pessoas"></div></div>
   <button class="primary" id="pfSalva">Salvar</button><p id="pfMsg" role="status"></p></form></div>
 '''
 def medias(css):
@@ -49,10 +41,8 @@ def medias(css):
     return ''.join(out)
 def pagina(h,R,IC):
     h=R(h,
- ('<main id="home" class="ui"><form id="join">','<main id="home" class="ui">'+CONTA+'<form id="join" hidden>'),
- ('<label>Seu nome<input type="text" id="name"','<div id="ctDentro" hidden><img id="ctFoto" alt=""><div><b id="ctNome"></b><span id="ctUser"></span></div><button type="button" id="ctEdita">Editar perfil</button><button type="button" id="ctSai">Sair</button></div>\n  <button type="button" id="ctLogar">Entrar com minha conta</button>\n  <label id="ctNome0">Seu nome<input type="text" id="name"'),
  ('<div id="toast" class="ui"',PERFIL+'<div id="toast" class="ui"'),
- ('<div class="row"><button id="irQuarto">','<button id="meuPerfil" hidden>Meu perfil</button><div class="row"><button id="irQuarto">'),
+ ('<div class="row"><button id="irQuarto">','<div id="euCard"><img id="euFoto" alt=""><span><b id="euNome"></b><small id="euUser"></small></span></div><div class="row"><button id="meuPerfil">Meu perfil</button><button id="ctSai">Sair da conta</button></div><div class="row so3d"><button id="irQuarto">'),
  ('<button id="moreBtn"','<button id="deitaBt" data-i data-l="Deitar a tela">Deitar</button><button id="moreBtn"'),
     )
     css='''

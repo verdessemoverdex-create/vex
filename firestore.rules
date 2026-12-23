@@ -2,14 +2,80 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{db}/documents {
-    function logado() { return request.auth != null; }
-    function txt(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    // ---- quem é quem ----
+    function logado() { return request.auth != null && request.auth.token.email_verified == true; }
+    function dono() { return logado() && request.auth.uid == '9SSKWJx82egU5vacYeAvRF36OJm1'; }
     function novo() { return request.resource.data; }
+    function antigo() { return resource.data; }
+    function txt(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function srv() { return get(/databases/$(db)/documents/servidor/geral).data; }
+    function temFicha() { return exists(/databases/$(db)/documents/fichas/$(request.auth.uid)); }
+    function ficha() { return get(/databases/$(db)/documents/fichas/$(request.auth.uid)).data; }
+    function meus() { return temFicha() ? ficha().cargos : []; }
+    function dentro() { return logado() && (!temFicha() || ficha().ban != true); }
+    function chefe() { return dono() || meus().hasAny(srv().quem.admin); }
+    function tem(p) { return chefe() || meus().hasAny(srv().quem[p]); }
+    function pode(c, k) { return chefe() || srv().canais[c][k].size() == 0 || meus().hasAny(srv().canais[c][k]); }
+    function eu() { return get(/databases/$(db)/documents/usuarios/$(request.auth.uid)).data; }
 
-    // perfil: todos com conta veem, só o dono muda
+    // ---- mensagens ----
+    function msgBoa() {
+      return novo().keys().hasOnly(['uid', 'nome', 'usuario', 'texto', 'img', 'sens', 'bot', 't', 'mod'])
+        && novo().uid == request.auth.uid && novo().nome == eu().nome && novo().usuario == eu().usuario
+        && novo().texto is string && novo().texto.size() <= 1000
+        && (novo().texto.size() > 0 || 'img' in novo())
+        && (!('img' in novo()) || (novo().img is string && novo().img.size() <= 420000 && novo().img.matches('^data:image/(webp|jpeg);base64,.*')))
+        && (!('sens' in novo()) || novo().sens in ['sexual', 'violencia', 'droga', 'bebida'])
+        && (!('bot' in novo()) || novo().bot == true)
+        && novo().t == request.time && novo().mod == request.time;
+    }
+    function apagou() {
+      return novo().diff(antigo()).affectedKeys().hasOnly(['texto', 'img', 'apagada', 'mod'])
+        && novo().texto == '' && novo().apagada == true && novo().mod == request.time
+        && (!('img' in novo()) || novo().img == '');
+    }
+
+    // canais do servidor: cada canal diz quais cargos veem, escrevem, mandam foto e mandam link
+    match /canais/{c}/msgs/{m} {
+      allow read: if dentro() && pode(c, 've');
+      allow create: if dentro() && pode(c, 've') && pode(c, 'fala') && msgBoa()
+        && (!('img' in novo()) || pode(c, 'midia'))
+        && (!novo().texto.matches('(?s).*https?://.*') || pode(c, 'link'))
+        && (!novo().texto.matches('(?s).*@everyone.*') || tem('everyone'));
+      allow update: if dentro() && pode(c, 've') && (antigo().uid == request.auth.uid || tem('apagar')) && apagou();
+    }
+
+    // mensagens da primeira versão: só leitura
+    match /chat/{id} { allow read: if dentro(); }
+
+    // conversa privada: os dois leem, e o dono também (está escrito nos termos e em cada conversa)
+    match /privadas/{par} {
+      allow read: if dentro() && (request.auth.uid in resource.data.dois || dono());
+      allow create, update: if dentro() && request.auth.uid in par.split('_')
+        && novo().keys().hasOnly(['dois', 't']) && novo().dois == par.split('_') && novo().t == request.time;
+    }
+    match /privadas/{par}/msgs/{m} {
+      allow read: if dentro() && (request.auth.uid in par.split('_') || dono());
+      allow create: if dentro() && request.auth.uid in par.split('_') && msgBoa();
+      allow update: if dentro() && request.auth.uid in par.split('_') && antigo().uid == request.auth.uid && apagou();
+    }
+
+    // amizade: um pede, o outro aceita
+    match /amizades/{par} {
+      allow read: if dentro() && request.auth.uid in resource.data.dois;
+      allow create: if dentro() && novo().keys().hasOnly(['dois', 'de', 'ok']) && novo().dois.size() == 2
+        && request.auth.uid in novo().dois && par == novo().dois[0] + '_' + novo().dois[1]
+        && novo().de == request.auth.uid && novo().ok == false;
+      allow update: if dentro() && request.auth.uid in antigo().dois && antigo().de != request.auth.uid
+        && novo().diff(antigo()).affectedKeys().hasOnly(['ok']) && novo().ok == true;
+      allow delete: if dentro() && request.auth.uid in antigo().dois;
+    }
+
+    // ---- pessoas ----
     match /usuarios/{uid} {
-      allow read: if logado();
-      allow create, update: if logado() && request.auth.uid == uid
+      allow get: if logado() && (request.auth.uid == uid || dentro());
+      allow list: if dentro();
+      allow create, update: if dentro() && request.auth.uid == uid
         && novo().keys().hasOnly(['nome', 'usuario', 'foto', 'p', 'mudou'])
         && txt(novo().nome, 20)
         && novo().usuario is string && novo().usuario.matches('^[a-z0-9_.]{3,20}$')
@@ -20,33 +86,82 @@ service cloud.firestore {
         && getAfter(/databases/$(db)/documents/nomes/$(novo().usuario)).data.uid == uid;
       allow delete: if logado() && request.auth.uid == uid;
     }
-
-    // nome de usuário: cada um é de uma pessoa só
     match /nomes/{n} {
       allow get: if logado();
-      allow create: if logado() && n.matches('^[a-z0-9_.]{3,20}$')
+      allow create: if dentro() && n.matches('^[a-z0-9_.]{3,20}$')
         && novo().keys().hasOnly(['uid']) && novo().uid == request.auth.uid
         && getAfter(/databases/$(db)/documents/usuarios/$(request.auth.uid)).data.usuario == n;
       allow delete: if logado() && resource.data.uid == request.auth.uid;
     }
 
-    // chat: ninguém escreve com o nome de outra pessoa
-    match /chat/{id} {
-      allow read: if logado();
-      allow create: if logado()
-        && novo().keys().hasOnly(['uid', 'nome', 'usuario', 'texto', 't'])
-        && novo().uid == request.auth.uid
-        && txt(novo().texto, 400)
-        && novo().t == request.time
-        && novo().nome == get(/databases/$(db)/documents/usuarios/$(request.auth.uid)).data.nome
-        && novo().usuario == get(/databases/$(db)/documents/usuarios/$(request.auth.uid)).data.usuario;
-      allow delete: if logado() && resource.data.uid == request.auth.uid;
+    // ---- servidor: cargos, categorias e canais ----
+    match /servidor/geral {
+      allow read: if dentro();
+      allow create: if dono();
+      allow update: if dono()
+        || (dentro() && chefe() && novo().quem.admin == antigo().quem.admin)
+        || (dentro() && tem('canais') && novo().diff(antigo()).affectedKeys().hasOnly(['canais', 'cats']));
+    }
+
+    // cargos de cada pessoa, mudo, sem áudio e banido
+    match /fichas/{uid} {
+      function era() { return resource == null ? {'cargos': [], 'mudo': false, 'surdo': false, 'ban': false} : resource.data; }
+      allow get: if logado() && (request.auth.uid == uid || dentro());
+      allow list: if dentro();
+      allow create, update: if dentro()
+        && novo().keys().hasOnly(['cargos', 'mudo', 'surdo', 'ban', 'por', 'quando'])
+        && novo().cargos is list && novo().cargos.size() <= 20
+        && novo().mudo is bool && novo().surdo is bool && novo().ban is bool
+        && novo().por == request.auth.uid && novo().quando == request.time
+        && (dono() || (uid != '9SSKWJx82egU5vacYeAvRF36OJm1' && !era().cargos.hasAny(srv().quem.admin) && !novo().cargos.hasAny(srv().quem.admin)))
+        && (novo().cargos == era().cargos || tem('cargos'))
+        && ((novo().mudo == era().mudo && novo().surdo == era().surdo) || tem('mutar'))
+        && (novo().ban == era().ban || tem('banir'));
+    }
+
+    // moderador manda a pessoa pra outra call
+    match /ordens/{uid} {
+      allow get: if logado() && request.auth.uid == uid;
+      allow create, update: if dentro() && tem('mover') && (dono() || uid != '9SSKWJx82egU5vacYeAvRF36OJm1')
+        && novo().keys().hasOnly(['sala', 'por', 'quando']) && novo().sala is int
+        && novo().por == request.auth.uid && novo().quando == request.time;
+    }
+
+    // histórico do que os moderadores fizeram
+    match /registro/{r} {
+      allow read: if dentro() && chefe();
+      allow create: if dentro() && novo().keys().hasOnly(['uid', 'o', 't']) && novo().uid == request.auth.uid
+        && txt(novo().o, 300) && novo().t == request.time;
+    }
+
+    // banidos: código do IP e do aparelho, nunca o número
+    match /acesso/{uid} {
+      allow get: if logado() && (request.auth.uid == uid || (dentro() && tem('banir')));
+      allow create, update: if logado() && request.auth.uid == uid && novo().keys().hasOnly(['ip', 'ap', 'termos', 'quando'])
+        && txt(novo().ip, 64) && txt(novo().ap, 64) && novo().termos is int && novo().quando == request.time;
+    }
+    match /barrados/{c} {
+      allow get: if logado();
+      allow list, delete: if dentro() && tem('banir');
+      allow create: if dentro() && tem('banir') && novo().keys().hasOnly(['uid', 'por', 'quando'])
+        && novo().por == request.auth.uid && novo().quando == request.time;
+    }
+
+    // moedinhas da SDBzinha: até 300 por dia
+    match /carteiras/{uid} {
+      allow read: if dentro();
+      allow create: if dentro() && request.auth.uid == uid && novo().keys().hasOnly(['moedas', 'dia'])
+        && novo().moedas is int && novo().moedas >= 0 && novo().moedas <= 300 && novo().dia == request.time;
+      allow update: if dentro() && request.auth.uid == uid && novo().keys().hasOnly(['moedas', 'dia'])
+        && novo().moedas is int && novo().moedas >= 0
+        && ((novo().dia == request.time && antigo().dia < request.time - duration.value(20, 'h') && novo().moedas <= antigo().moedas + 300)
+          || (novo().dia == antigo().dia && novo().moedas <= antigo().moedas));
     }
 
     // casa: quartos, fotos, paisagem, placar e métricas
     match /casa/{k} {
-      allow read: if logado();
-      allow create, update: if logado()
+      allow read: if dentro();
+      allow create, update: if dentro()
         && k.matches('^(q([1-9]|1[0-2])[.](nome|parede|paredes|colcha|luz|foto)|clima|placar|rec|m[.][a-z0-9]{10}[.][0-9]{4}-[0-9]{2}-[0-9]{2})$')
         && novo().keys().hasOnly(['v', 'ts', 'de'])
         && novo().v is string && novo().v.size() <= 220000

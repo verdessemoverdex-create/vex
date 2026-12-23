@@ -196,6 +196,7 @@ sp=iu.spec_from_file_location('ponte','G_ponte.py'); gpo=iu.module_from_spec(sp)
 sp=iu.spec_from_file_location('conta','H_conta.py'); gct=iu.module_from_spec(sp); sp.loader.exec_module(gct); js=gct.aplica(js,R)
 sp=iu.spec_from_file_location('canais','J_canais.py'); gja=iu.module_from_spec(sp); sp.loader.exec_module(gja); js=gja.aplica(js,R)
 sp=iu.spec_from_file_location('rapido','I_rapido.py'); gra=iu.module_from_spec(sp); sp.loader.exec_module(gra); js=gra.aplica(js,R)
+for a,b in [('#ffb454','#ff4d5e'),('#ffc273','#ff6b78'),('#ffa53d','#e0142f'),('#ffe0b0','#ffd9dd')]: js=js.replace(a,b)
 i=js.index("/* ---------- reflexos: fotografa a sala"); js=js[:i]+open('B_leve.js').read().lstrip()+js[i:]
 import hashlib,glob,os
 import time; js=js.replace('__VT__',str(int(time.time()/60))); open('/home/claude/site/app.js','w').write(js); ver=hashlib.sha1(js.encode()).hexdigest()[:8]
@@ -256,8 +257,14 @@ h=gcall.pagina(h,R)
 h=gli.pagina(h,R)
 h=gch.pagina(h,R)
 h=gpo.pagina(h,R)
+sp=iu.spec_from_file_location('marca0','K_marca.py'); gm0=iu.module_from_spec(sp); sp.loader.exec_module(gm0); gja.LOGO=gm0.LOGO
 h=gja.pagina(h,R,gch.IC)
+sp=iu.spec_from_file_location('marca','K_marca.py'); gma=iu.module_from_spec(sp); sp.loader.exec_module(gma)
 h=gct.pagina(h,R,gch.IC)
+h=gma.pagina(h,R,gch.IC)
+for a,b in [('<div class="row"><button id="goRoom">','<div class="row so3d"><button id="goRoom">'),('<div class="field">Paisagem','<div class="field so3d">Paisagem'),('<label class="check"><input type="checkbox" id="prox"','<label class="check so3d"><input type="checkbox" id="prox"'),('<label class="check"><input type="checkbox" id="sons"','<label class="check so3d"><input type="checkbox" id="sons"'),('<label>Velocidade do olhar','<label class="so3d">Velocidade do olhar'),('<p>WASD anda','<p class="so3d">WASD anda'),('<div class="field">Gráfico<div','<div class="field so3d">Gráfico<div'),('<p>Pessoas: Microsoft','<p class="so3d">Pessoas: Microsoft')]: h=R(h,(a,b))
+h=R(h,('data-l="Sair">Sair</button>','data-l="Sair da call">Sair</button>'))
+i=h.rindex('</style>'); h=gma.cores(h[:i]+gma.estilo(gch.IC)+h[i:])
 open('/home/claude/site/visita.html','w').write(open('visita.html').read())
 i=h.index('<script type="importmap">');j=h.index('</script>',i)
 h=h.replace("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js")
