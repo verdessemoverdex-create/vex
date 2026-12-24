@@ -1,0 +1,19 @@
+@font-face{font-family:Fredoka;src:url(fonte/fredoka.woff2) format('woff2');font-weight:300 700;font-stretch:75% 125%;font-display:swap}
+@font-face{font-family:Fredoka;src:url(fonte/fredoka-ext.woff2) format('woff2');font-weight:300 700;font-stretch:75% 125%;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB}
+/* tudo sai de uma cor só, --h, que vem da capa da música */
+:root{--h:155;--fundo:oklch(.925 .062 var(--h));--claro:oklch(.975 .022 var(--h));--meio:oklch(.86 .1 var(--h));--forte:oklch(.5 .13 var(--h));--tinta:oklch(.27 .06 var(--h));--fraco:oklch(.43 .06 var(--h));color-scheme:light}
+@property --h{syntax:'<number>';inherits:true;initial-value:155}
+:root{transition:--h 1.2s ease}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}body{font:500 17px/1.4 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--tinta);background:var(--fundo);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+h1,h2,p{margin:0}
+.cx{display:block;width:100%;height:56px;border:0;border-radius:28px;background:var(--claro);padding:0 24px}.cx::placeholder{color:var(--fraco);opacity:1}
+.b{min-height:56px;border-radius:28px;padding:0 28px;font-weight:600;background:var(--claro);transition:transform .2s cubic-bezier(.2,1.6,.4,1)}.b:active{transform:scale(.96)}.b.v{background:var(--tinta);color:var(--claro)}
+.erro{color:oklch(.45 .17 25);font-weight:600}.erro:empty{display:none}
+.roda{position:relative;aspect-ratio:1;display:grid;place-items:center}.disco svg{transform:scaleY(.86)}.roda canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.disco{position:relative;width:34%;aspect-ratio:1;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+.disco img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gira{animation:gira 14s linear infinite;animation-play-state:paused}.tocando .gira{animation-play-state:running}@keyframes gira{to{rotate:360deg}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
