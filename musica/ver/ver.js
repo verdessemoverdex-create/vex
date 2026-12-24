@@ -1,8 +1,8 @@
 import {app,db,$,mk,textoRuim,notaFoto,avatar,LIM,sexual} from '../../react/comum.js?v=3';
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,onAuthStateChanged,signInWithEmailAndPassword,signOut} from '../../casa/conta/firebase-auth.js';
 import {doc,getDoc,setDoc,updateDoc,writeBatch,serverTimestamp,collection,query,orderBy,limit,onSnapshot} from '../../casa/conta/firebase-firestore.js';
-import {roda,corDaCapa} from '../roda.js?v=1';
-import {ficha,som,tempo,CAPA} from '../catalogo.js?v=1';
+import {roda,corDaCapa} from '../roda.js?v=2';
+import {ficha,som,tempo,CAPA} from '../catalogo.js?v=2';
 const DONO='9SSKWJx82egU5vacYeAvRF36OJm1', auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
 const I=new Map(), S={na:null,ligado:false,modo:'',chave:'',cand:[],ic:0,aberto:false,vez:0,hist:[],quer:false}, R=roda($('pet')), A=som(), fichas=new Map(), fotos=new Map();
 const PAUSA='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>', PLAY='<svg viewBox="0 0 24 24"><path d="M8 4l12 8-12 8z"/></svg>', LINK=new URL('../',location.href).href.split('?')[0];

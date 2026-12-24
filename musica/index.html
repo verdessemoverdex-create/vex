@@ -1,28 +1,26 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qual é a sua música?</title>
 <meta name="description" content="Manda a sua música favorita pro Verdex ouvir na live."><meta name="theme-color" content="#c6f3d5"><meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%234fc584'%3E%3Ccircle cx='16' cy='7' r='6'/%3E%3Ccircle cx='24.500' cy='13' r='6'/%3E%3Ccircle cx='21.300' cy='23.300' r='6'/%3E%3Ccircle cx='10.700' cy='23.300' r='6'/%3E%3Ccircle cx='7.500' cy='13' r='6'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='6' fill='%230d3320'/%3E%3C/svg%3E"><link rel="stylesheet" href="base.css?v=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231d3a2b'/%3E%3Ccircle cx='16' cy='16' r='10.500' fill='none' stroke='%23507a63'/%3E%3Ccircle cx='16' cy='16' r='6.500' fill='%234fc584'/%3E%3Ccircle cx='16' cy='16' r='1.500' fill='%231d3a2b'/%3E%3C/svg%3E"><link rel="stylesheet" href="base.css?v=2">
 <style>
 main{min-height:100dvh;width:min(420px,100%);margin:auto;padding:28px 20px 32px;display:grid;align-content:center;gap:20px}
 h1{font-size:clamp(34px,10vw,42px);line-height:1.04;font-weight:600;text-align:center;text-wrap:balance}
-.roda{width:min(290px,76vw);margin:-14px auto}.disco{color:var(--claro)}label.disco{cursor:pointer}.disco svg{width:34%;fill:currentColor}
+.roda{width:min(290px,76vw);margin:-14px auto}.disco{color:var(--claro)}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}input[type=file]:focus-visible+label{outline:3px solid var(--tinta);outline-offset:4px}
-#mini{position:absolute;right:18%;bottom:15%;width:20%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:4px solid var(--fundo);background:var(--fundo)}
+.quem{display:grid;grid-template-columns:56px 1fr;gap:10px}#fotoV{width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--claro);display:grid;place-items:center;cursor:pointer}#fotoV svg{width:26px;fill:var(--tinta)}#fotoV img{width:100%;height:100%;object-fit:cover;display:block}
 form{display:grid;gap:12px}
 #achou{display:grid;gap:4px;list-style:none;margin:0;padding:8px;background:var(--claro);border-radius:28px}#achou button{width:100%;display:grid;grid-template-columns:52px 1fr 40px;gap:12px;align-items:center;text-align:left;padding:7px;border-radius:20px}#achou [aria-pressed=true]{background:var(--fundo)}#achou svg{width:40px;padding:10px;border-radius:50%;background:var(--tinta);fill:var(--claro);visibility:hidden}#achou [aria-pressed=true] svg{visibility:visible}#achou img{width:52px;height:52px;border-radius:14px;display:block;background:var(--meio)}
 b{font-weight:600}.corta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}small{color:var(--fraco);font-size:15px}#achou p{padding:10px 14px;color:var(--fraco)}
 #vai{margin-top:6px;min-height:60px;border-radius:30px;font-size:19px}#vai:disabled{opacity:.75}.nota{font-size:14px;color:var(--fraco);text-align:center;text-wrap:balance}.erro{text-align:center}
 .so{display:grid;gap:14px;justify-items:center;text-align:center}
 </style></head><body><main>
-<div class="roda" id="roda"><canvas id="pet" aria-hidden="true"></canvas><input type="file" id="cara" accept="image/*" aria-label="Sua foto"><label class="disco" for="cara" id="disco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L7.500 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.500L15 4zm3 4.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9z"/></svg></label><img id="mini" alt="" hidden></div>
-<div class="so" id="carrega"><p>Abrindo…</p></div>
-<div class="so" id="fechado" hidden><h1>Já já abre</h1><p>Deixa essa página aberta. Ela libera sozinha durante a live.</p></div>
+<div class="roda" id="roda"><canvas id="pet" aria-hidden="true"></canvas><div class="disco" id="disco"></div></div>
 <div class="so" id="ban" hidden><h1>Você foi banido</h1><p>Não dá mais pra mandar música.</p></div>
 <div class="so" id="fim" hidden><h1>Chegou no Verdex</h1><p>Fica de olho na live.</p><button type="button" class="b" id="outra">Mandar outra</button></div>
-<form id="f" hidden novalidate><h1>Qual é a sua música?</h1>
-<input class="cx" id="nome" maxlength="24" autocomplete="nickname" placeholder="Seu nome" aria-label="Seu nome">
-<input class="cx" id="estilo" maxlength="24" list="estilos" autocomplete="off" placeholder="Estilo que você mais ouve" aria-label="Estilo que você mais ouve"><datalist id="estilos"></datalist>
-<div id="campo"><input class="cx" id="q" type="search" enterkeyhint="search" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Nome da música" aria-label="Nome da música"></div>
+<form id="f" novalidate><h1>Qual é a sua música?</h1>
+<div id="campo"><input class="cx" id="q" type="search" enterkeyhint="search" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Escreve o nome da música" aria-label="Nome da música"></div>
 <ul id="achou" aria-label="Músicas encontradas" hidden></ul>
-<button class="b v" id="vai">Mandar</button><p class="erro" id="st" role="status"></p>
+<div class="quem"><input type="file" id="cara" accept="image/*" aria-label="Sua foto, se quiser"><label id="fotoV" for="cara" title="Sua foto, se quiser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L7.500 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.500L15 4zm3 4.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9z"/></svg></label><input class="cx" id="nome" maxlength="24" autocomplete="nickname" placeholder="Seu nome" aria-label="Seu nome"></div>
+<input class="cx" id="estilo" maxlength="24" list="estilos" autocomplete="off" placeholder="Estilo que você mais ouve" aria-label="Estilo que você mais ouve"><datalist id="estilos"></datalist>
+<button class="b v" id="vai" disabled>Mandar</button><p class="erro" id="st" role="status"></p>
 <p class="nota">Sua foto, seu nome e sua música podem aparecer na live. Fica salvo, com um código do seu IP pra banir abuso.</p></form>
-</main><script type="module" src="mandar.js?v=1"></script></body></html>
+</main><script type="module" src="mandar.js?v=2"></script></body></html>
